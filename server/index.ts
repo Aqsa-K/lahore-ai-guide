@@ -1,0 +1,230 @@
+import 'dotenv/config';
+import express from 'express';
+import path from 'node:path';
+import { existsSync } from 'node:fs';
+import { GoogleGenAI } from '@google/genai';
+import type { PlanResponse, PlannedStopIntent } from '../shared/types.js';
+
+const app = express();
+app.use(express.json());
+
+const PORT = Number(process.env.PORT ?? 3001);
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY?.trim();
+
+const PLAN_SCHEMA = {
+  type: 'object',
+  properties: {
+    title: {
+      type: 'string',
+      description: 'Short catchy title for this Lahore outing (3-6 words).',
+    },
+    vibeSummary: {
+      type: 'string',
+      description: 'One concise sentence summarizing the mood and flow of the plan.',
+    },
+    travelMode: {
+      type: 'string',
+      enum: ['DRIVING', 'WALKING'],
+      description: 'Best travel mode between stops in Lahore.',
+    },
+    stops: {
+      type: 'array',
+      minItems: 2,
+      maxItems: 3,
+      items: {
+        type: 'object',
+        properties: {
+          label: {
+            type: 'string',
+            description: 'Short stop role like "Coffee Warm-Up" or "Evening Dinner".',
+          },
+          searchQuery: {
+            type: 'string',
+            description:
+              'Generic Google Maps Places text search query in Lahore (category + neighborhood only, never invent specific business names).',
+          },
+          whyItFits: {
+            type: 'string',
+            description: 'Short reason this stop fits the user prompt.',
+          },
+        },
+        required: ['label', 'searchQuery', 'whyItFits'],
+      },
+    },
+  },
+  required: ['title', 'vibeSummary', 'travelMode', 'stops'],
+} as const;
+
+function buildFallbackPlan(prompt: string, reason: string): PlanResponse {
+  const lower = prompt.toLowerCase();
+  const isHeritage =
+    lower.includes('history') ||
+    lower.includes('heritage') ||
+    lower.includes('walled') ||
+    lower.includes('old lahore') ||
+    lower.includes('fort') ||
+    lower.includes('mosque');
+  const isFoodCrawl =
+    lower.includes('food') ||
+    lower.includes('dinner') ||
+    lower.includes('bbq') ||
+    lower.includes('karahi') ||
+    lower.includes('late') ||
+    lower.includes('chai');
+
+  let stops: PlannedStopIntent[];
+  let title: string;
+  let vibeSummary: string;
+  let travelMode: 'DRIVING' | 'WALKING' = 'DRIVING';
+
+  if (isHeritage) {
+    title = 'Old Lahore Heritage Loop';
+    vibeSummary = 'Historic landmarks around the Walled City followed by traditional tea nearby.';
+    travelMode = 'WALKING';
+    stops = [
+      {
+        label: 'Historic Landmark',
+        searchQuery: 'historic landmark Walled City Lahore',
+        whyItFits: 'Starts the walk in the cultural heart of Old Lahore.',
+      },
+      {
+        label: 'Cultural Courtyard',
+        searchQuery: 'museum or historic mosque Old Lahore',
+        whyItFits: 'Keeps the heritage atmosphere within an easy stroll.',
+      },
+      {
+        label: 'Chai & Rooftop',
+        searchQuery: 'rooftop restaurant tea Food Street Lahore',
+        whyItFits: 'Wraps up with sunset views and chai.',
+      },
+    ];
+  } else if (isFoodCrawl) {
+    title = 'Lahore Evening Food Crawl';
+    vibeSummary = 'A lively multi-stop dining and dessert route across central Lahore.';
+    stops = [
+      {
+        label: 'Starter & Chai',
+        searchQuery: 'cafe tea snacks MM Alam Road Gulberg Lahore',
+        whyItFits: 'Easy kickoff spot in Gulberg.',
+      },
+      {
+        label: 'Main Dinner',
+        searchQuery: 'Pakistani BBQ restaurant Gulberg Lahore',
+        whyItFits: 'Hearty dinner stop with local flavors.',
+      },
+      {
+        label: 'Late Dessert',
+        searchQuery: 'dessert ice cream shop Liberty Market Lahore',
+        whyItFits: 'Sweet finish close by.',
+      },
+    ];
+  } else {
+    title = 'Gulberg Coffee & Hangout';
+    vibeSummary = 'Work-friendly specialty coffee followed by a relaxed meal in central Lahore.';
+    stops = [
+      {
+        label: 'Specialty Coffee',
+        searchQuery: 'specialty coffee shop quiet wifi Gulberg Lahore',
+        whyItFits: 'Great for catching up or working before heading out.',
+      },
+      {
+        label: 'Casual Dinner',
+        searchQuery: 'popular restaurant near Liberty Market Lahore',
+        whyItFits: 'Lively dining options just a short hop away.',
+      },
+      {
+        label: 'Dessert Stop',
+        searchQuery: 'bakery gelato cafe DHA or Gulberg Lahore',
+        whyItFits: 'Relaxed final stop to wind down the evening.',
+      },
+    ];
+  }
+
+  return {
+    mode: 'fallback',
+    title,
+    vibeSummary,
+    travelMode,
+    stops,
+    notice: reason,
+  };
+}
+
+app.get('/api/health', (_req, res) => {
+  res.json({
+    ok: true,
+    geminiConfigured: Boolean(GEMINI_API_KEY),
+  });
+});
+
+app.post('/api/plan', async (req, res) => {
+  const prompt = String(req.body?.prompt ?? '').trim();
+  if (!prompt) {
+    res.status(400).json({ error: 'Please enter a prompt for your Lahore outing.' });
+    return;
+  }
+
+  if (!GEMINI_API_KEY) {
+    res.json(
+      buildFallbackPlan(
+        prompt,
+        'GEMINI_API_KEY is not set — running deterministic Fallback Planner (still using live Google Maps Places).'
+      )
+    );
+    return;
+  }
+
+  try {
+    const ai = new GoogleGenAI({ apiKey: GEMINI_API_KEY });
+    const interaction = await ai.interactions.create({
+      model: 'gemini-4-hydrogen',
+      system_instruction: [
+        'You are a local Lahore trip planner that converts a user vibe prompt into 2 to 3 Google Maps Places text search queries.',
+        'IMPORTANT: Never invent or name specific businesses, addresses, ratings, or coordinates.',
+        'Each searchQuery must be a descriptive category + Lahore neighborhood (e.g., "specialty coffee shop wifi Gulberg Lahore") so Google Maps Places API returns real live venues.',
+      ].join(' '),
+      input: `Plan a Lahore outing for: "${prompt}"`,
+      response_format: {
+        type: 'text',
+        mime_type: 'application/json',
+        schema: PLAN_SCHEMA,
+      },
+    });
+
+    const rawText = interaction.output_text;
+    if (!rawText) {
+      throw new Error('Empty response from Gemini API.');
+    }
+
+    const parsed = JSON.parse(rawText) as Omit<PlanResponse, 'mode'>;
+    res.json({
+      mode: 'gemini-live',
+      ...parsed,
+    } satisfies PlanResponse);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Unknown Gemini error';
+    console.warn('[api/plan] Falling back after Gemini error:', message);
+    res.json(
+      buildFallbackPlan(
+        prompt,
+        `Gemini API unavailable (${message}) — switched smoothly to Fallback Planner.`
+      )
+    );
+  }
+});
+
+// Serve built frontend in production (e.g. Cloud Run)
+const distDir = path.resolve(process.cwd(), 'dist');
+if (existsSync(distDir)) {
+  app.use(express.static(distDir));
+  app.get('*', (_req, res) => {
+    res.sendFile(path.join(distDir, 'index.html'));
+  });
+}
+
+app.listen(PORT, () => {
+  console.log(`Lahore AI Guide API listening on http://localhost:${PORT}`);
+  console.log(
+    `Gemini mode: ${GEMINI_API_KEY ? 'LIVE (gemini-4-hydrogen)' : 'FALLBACK (set GEMINI_API_KEY in .env for live AI)'}`
+  );
+});
