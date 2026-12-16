@@ -80,6 +80,7 @@ function LahorePlannerWorkspace() {
 
         for (let i = 0; i < planData.stops.length; i++) {
           const intent = planData.stops[i];
+          const prevStop = resolved[resolved.length - 1];
           const { places } = await placesLib.Place.searchByText({
             textQuery: intent.searchQuery,
             fields: [
@@ -91,10 +92,16 @@ function LahorePlannerWorkspace() {
               'userRatingCount',
               'googleMapsURI',
             ],
-            locationBias: {
-              center: LAHORE_CENTER,
-              radius: 15000,
-            },
+            // Anchor stop 1 to Lahore; bias subsequent stops tightly around the previous stop
+            locationBias: prevStop
+              ? {
+                  center: prevStop.location,
+                  radius: 2500,
+                }
+              : {
+                  center: LAHORE_CENTER,
+                  radius: 15000,
+                },
             maxResultCount: 3,
           });
 
