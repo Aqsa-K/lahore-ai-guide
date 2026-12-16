@@ -41,7 +41,12 @@ const PLAN_SCHEMA = {
           searchQuery: {
             type: 'string',
             description:
-              'Generic Google Maps Places text search query in Lahore (category + neighborhood only, never invent specific business names).',
+              'Generic Google Maps Places text search query in Lahore (category + neighborhood only, never invent specific business names). If anchorQuery is set, put just the venue category here (e.g., "dinner restaurant").',
+          },
+          anchorQuery: {
+            type: 'string',
+            description:
+              'Optional landmark, hotel, mall, or area the user wants this stop near (e.g., "Best Western Hotel Gulberg Lahore"). Omit if no specific anchor is mentioned.',
           },
           whyItFits: {
             type: 'string',
@@ -72,10 +77,24 @@ function buildFallbackPlan(prompt: string, reason: string): PlanResponse {
   const rawParts = clauses.length > 0 ? clauses : [prompt.trim()];
 
   const stops: PlannedStopIntent[] = rawParts.map((clause, index) => {
-    const hasLahore = /lahore/i.test(clause);
-    const searchQuery = hasLahore ? clause : `${clause} in Lahore`;
+    const anchorMatch = clause.match(/^(.*?)\b(?:near|around|close to|next to|by)\s+(.+)$/i);
     const shortLabel =
       clause.length > 34 ? `${clause.slice(0, 31).trim()}...` : clause;
+
+    if (anchorMatch) {
+      const categoryPart = anchorMatch[1].replace(/^[,.\s]+|[,.\s]+$/g, '') || 'restaurant';
+      const rawAnchor = anchorMatch[2].replace(/^[,.\s]+|[,.\s]+$/g, '');
+      const anchorQuery = /lahore/i.test(rawAnchor) ? rawAnchor : `${rawAnchor} Lahore`;
+      return {
+        label: `Stop ${index + 1}: ${shortLabel}`,
+        searchQuery: categoryPart,
+        anchorQuery,
+        whyItFits: `Searching for "${categoryPart}" right near ${rawAnchor}.`,
+      };
+    }
+
+    const hasLahore = /lahore/i.test(clause);
+    const searchQuery = hasLahore ? clause : `${clause} in Lahore`;
     return {
       label: `Stop ${index + 1}: ${shortLabel}`,
       searchQuery,

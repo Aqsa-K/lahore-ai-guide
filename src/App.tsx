@@ -80,9 +80,33 @@ function LahorePlannerWorkspace() {
 
         for (let i = 0; i < planData.stops.length; i++) {
           const intent = planData.stops[i];
-          const prevStop = resolved[resolved.length - 1];
+          let searchCenter = LAHORE_CENTER;
+          let searchRadius = 15000;
+          let rankByDistance = false;
+
+          // If the user requested this stop near a specific landmark/hotel, geocode that anchor first
+          if (intent.anchorQuery) {
+            const { places: anchors } = await placesLib.Place.searchByText({
+              textQuery: intent.anchorQuery,
+              fields: ['location', 'displayName'],
+              locationBias: {
+                center: LAHORE_CENTER,
+                radius: 20000,
+              },
+              maxResultCount: 1,
+            });
+            const anchorLoc = anchors[0]?.location;
+            if (anchorLoc) {
+              searchCenter = { lat: anchorLoc.lat(), lng: anchorLoc.lng() };
+              searchRadius = 1200;
+              rankByDistance = true;
+            }
+          }
+
           const { places } = await placesLib.Place.searchByText({
-            textQuery: intent.searchQuery,
+            textQuery: intent.anchorQuery
+              ? `${intent.searchQuery} near ${intent.anchorQuery}`
+              : intent.searchQuery,
             fields: [
               'id',
               'displayName',
@@ -92,17 +116,14 @@ function LahorePlannerWorkspace() {
               'userRatingCount',
               'googleMapsURI',
             ],
-            // Anchor stop 1 to Lahore; bias subsequent stops tightly around the previous stop
-            locationBias: prevStop
-              ? {
-                  center: prevStop.location,
-                  radius: 2500,
-                }
-              : {
-                  center: LAHORE_CENTER,
-                  radius: 15000,
-                },
-            maxResultCount: 3,
+            locationBias: {
+              center: searchCenter,
+              radius: searchRadius,
+            },
+            ...(rankByDistance
+              ? { rankPreference: placesLib.SearchByTextRankPreference.DISTANCE }
+              : {}),
+            maxResultCount: 5,
           });
 
           const match = places.find((p) => p.id && !seenIds.has(p.id) && p.location) ?? places[0];

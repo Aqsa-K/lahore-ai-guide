@@ -1,6 +1,7 @@
 export interface PlannedStopIntent {
   label: string;
   searchQuery: string;
+  anchorQuery?: string;
   whyItFits: string;
 }
 
