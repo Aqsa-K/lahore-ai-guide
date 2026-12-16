@@ -29,8 +29,8 @@ const PLAN_SCHEMA = {
     },
     stops: {
       type: 'array',
-      minItems: 2,
-      maxItems: 3,
+      minItems: 1,
+      maxItems: 4,
       items: {
         type: 'object',
         properties: {
@@ -57,93 +57,36 @@ const PLAN_SCHEMA = {
 
 function buildFallbackPlan(prompt: string, reason: string): PlanResponse {
   const lower = prompt.toLowerCase();
-  const isHeritage =
-    lower.includes('history') ||
-    lower.includes('heritage') ||
-    lower.includes('walled') ||
-    lower.includes('old lahore') ||
-    lower.includes('fort') ||
-    lower.includes('mosque');
-  const isFoodCrawl =
-    lower.includes('food') ||
-    lower.includes('dinner') ||
-    lower.includes('bbq') ||
-    lower.includes('karahi') ||
-    lower.includes('late') ||
-    lower.includes('chai');
+  const travelMode: 'DRIVING' | 'WALKING' =
+    lower.includes('walk') || lower.includes('stroll') || lower.includes('walled city')
+      ? 'WALKING'
+      : 'DRIVING';
 
-  let stops: PlannedStopIntent[];
-  let title: string;
-  let vibeSummary: string;
-  let travelMode: 'DRIVING' | 'WALKING' = 'DRIVING';
+  // Split natural-language clauses ("X, then Y, ending with Z") into matching stop count
+  const clauses = prompt
+    .split(/\b(?:then|followed by|ending with|after that|and finally)\b|->/i)
+    .map((part) => part.replace(/^[,.\s]+|[,.\s]+$/g, ''))
+    .filter((part) => part.length > 2)
+    .slice(0, 4);
 
-  if (isHeritage) {
-    title = 'Old Lahore Heritage Loop';
-    vibeSummary = 'Historic landmarks around the Walled City followed by traditional tea nearby.';
-    travelMode = 'WALKING';
-    stops = [
-      {
-        label: 'Historic Landmark',
-        searchQuery: 'historic landmark Walled City Lahore',
-        whyItFits: 'Starts the walk in the cultural heart of Old Lahore.',
-      },
-      {
-        label: 'Cultural Courtyard',
-        searchQuery: 'museum or historic mosque Old Lahore',
-        whyItFits: 'Keeps the heritage atmosphere within an easy stroll.',
-      },
-      {
-        label: 'Chai & Rooftop',
-        searchQuery: 'rooftop restaurant tea Food Street Lahore',
-        whyItFits: 'Wraps up with sunset views and chai.',
-      },
-    ];
-  } else if (isFoodCrawl) {
-    title = 'Lahore Evening Food Crawl';
-    vibeSummary = 'A lively multi-stop dining and dessert route across central Lahore.';
-    stops = [
-      {
-        label: 'Starter & Chai',
-        searchQuery: 'cafe tea snacks MM Alam Road Gulberg Lahore',
-        whyItFits: 'Easy kickoff spot in Gulberg.',
-      },
-      {
-        label: 'Main Dinner',
-        searchQuery: 'Pakistani BBQ restaurant Gulberg Lahore',
-        whyItFits: 'Hearty dinner stop with local flavors.',
-      },
-      {
-        label: 'Late Dessert',
-        searchQuery: 'dessert ice cream shop Liberty Market Lahore',
-        whyItFits: 'Sweet finish close by.',
-      },
-    ];
-  } else {
-    title = 'Gulberg Coffee & Hangout';
-    vibeSummary = 'Work-friendly specialty coffee followed by a relaxed meal in central Lahore.';
-    stops = [
-      {
-        label: 'Specialty Coffee',
-        searchQuery: 'specialty coffee shop quiet wifi Gulberg Lahore',
-        whyItFits: 'Great for catching up or working before heading out.',
-      },
-      {
-        label: 'Casual Dinner',
-        searchQuery: 'popular restaurant near Liberty Market Lahore',
-        whyItFits: 'Lively dining options just a short hop away.',
-      },
-      {
-        label: 'Dessert Stop',
-        searchQuery: 'bakery gelato cafe DHA or Gulberg Lahore',
-        whyItFits: 'Relaxed final stop to wind down the evening.',
-      },
-    ];
-  }
+  const rawParts = clauses.length > 0 ? clauses : [prompt.trim()];
+
+  const stops: PlannedStopIntent[] = rawParts.map((clause, index) => {
+    const hasLahore = /lahore/i.test(clause);
+    const searchQuery = hasLahore ? clause : `${clause} in Lahore`;
+    const shortLabel =
+      clause.length > 34 ? `${clause.slice(0, 31).trim()}...` : clause;
+    return {
+      label: `Stop ${index + 1}: ${shortLabel}`,
+      searchQuery,
+      whyItFits: `Matched directly from your request: "${clause}".`,
+    };
+  });
 
   return {
     mode: 'fallback',
-    title,
-    vibeSummary,
+    title: stops.length === 1 ? 'Lahore Spot Finder' : `Lahore ${stops.length}-Stop Plan`,
+    vibeSummary: `Parsed ${stops.length} stop${stops.length > 1 ? 's' : ''} directly from your prompt and queried live Google Maps Places in Lahore.`,
     travelMode,
     stops,
     notice: reason,
@@ -179,7 +122,7 @@ app.post('/api/plan', async (req, res) => {
     const interaction = await ai.interactions.create({
       model: 'gemini-4-hydrogen',
       system_instruction: [
-        'You are a local Lahore trip planner that converts a user vibe prompt into 2 to 3 Google Maps Places text search queries.',
+        'You are a local Lahore trip planner that converts a user vibe prompt into 1 to 4 Google Maps Places text search queries matching the number of stops the user asked for.',
         'IMPORTANT: Never invent or name specific businesses, addresses, ratings, or coordinates.',
         'Each searchQuery must be a descriptive category + Lahore neighborhood (e.g., "specialty coffee shop wifi Gulberg Lahore") so Google Maps Places API returns real live venues.',
       ].join(' '),
