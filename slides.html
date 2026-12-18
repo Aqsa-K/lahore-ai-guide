@@ -893,88 +893,59 @@
         </div>
       </section>
 
-      <!-- SLIDE 9: Under the Hood — Concrete Request Walkthrough -->
+      <!-- SLIDE 9: Under the Hood — Concrete Request Walkthrough (Non-Tech Friendly) -->
       <section class="slide">
-        <div class="kicker yellow"><span class="dot"></span> Under the Hood · Example Trace</div>
-        <h2>Data Flow Walkthrough: From Prompt to Live Lahore Route</h2>
-        <p class="lead" style="margin-bottom: 14px">
-          Example prompt:
-          <code>"Quiet specialty coffee shop in Gulberg with Wi-Fi, then dinner near Best Western Hotel Gulberg"</code>
-        </p>
+        <div class="kicker yellow"><span class="dot"></span> Step-by-Step Example</div>
+        <h2>How One Sentence Turns Into a Live Lahore Route</h2>
+        <div class="callout" style="margin-top: 0; margin-bottom: 16px">
+          <strong>User types:</strong>
+          <em>"Quiet specialty coffee shop in Gulberg with Wi-Fi, then dinner near Best Western Hotel Gulberg"</em>
+        </div>
         <div class="grid-2" style="gap: 16px">
-          <!-- Card 1: Gemini Structured Output -->
+          <!-- Step 1: Gemini -->
           <div class="card top-red">
-            <span class="badge red">Step 1 · Gemini API Output (Structured JSON)</span>
-            <pre class="code-block">{
-  <span class="hl-blue">"travelMode"</span>: <span class="hl-green">"DRIVING"</span>,
-  <span class="hl-blue">"stops"</span>: [
-    {
-      <span class="hl-blue">"label"</span>: <span class="hl-green">"Specialty Coffee"</span>,
-      <span class="hl-blue">"searchQuery"</span>: <span class="hl-green">"quiet specialty coffee shop wifi Gulberg Lahore"</span>
-    },
-    {
-      <span class="hl-blue">"label"</span>: <span class="hl-green">"Nearby Dinner"</span>,
-      <span class="hl-blue">"searchQuery"</span>: <span class="hl-green">"dinner restaurant"</span>,
-      <span class="hl-red">"anchorQuery"</span>: <span class="hl-green">"Best Western Hotel Gulberg Lahore"</span>
-    }
-  ]
-}</pre>
-            <p style="font-size: 0.84rem">
-              <strong>Key rule:</strong> Gemini outputs <em>search intents + optional anchor</em>—never invented place names or coordinates.
-            </p>
+            <span class="badge red">Step 1 · Gemini Breaks Down the Request</span>
+            <h3>Creates Search Tasks (No Guessing!)</h3>
+            <ul>
+              <li><strong>Stop 1 Search:</strong> <em>"Quiet specialty coffee shop with Wi-Fi in Gulberg, Lahore"</em></li>
+              <li><strong>Stop 2 Search:</strong> <em>"Dinner restaurant"</em></li>
+              <li><strong>Landmark Anchor:</strong> <em>"Best Western Hotel Gulberg, Lahore"</em></li>
+              <li><strong>Why it matters:</strong> Gemini never makes up fake names or addresses—it hands clear search goals to Google Maps.</li>
+            </ul>
           </div>
 
-          <!-- Card 2: Places API Anchor + Text Search -->
+          <!-- Step 2: Places Anchor + Proximity -->
           <div class="card top-yellow">
-            <span class="badge yellow">Step 2 · Places API (New) Anchor + Search</span>
-            <pre class="code-block"><span class="hl-muted">// 2a. Resolve anchor hotel coordinates first</span>
-<span class="hl-blue">Place.searchByText</span>({
-  textQuery: <span class="hl-green">"Best Western Hotel Gulberg Lahore"</span>,
-  fields: [<span class="hl-green">"location"</span>, <span class="hl-green">"displayName"</span>]
-}) <span class="hl-muted">// → returns anchorLatLng { lat, lng }</span>
-
-<span class="hl-muted">// 2b. Search dinner tightly around that anchor</span>
-<span class="hl-blue">Place.searchByText</span>({
-  textQuery: <span class="hl-green">"dinner restaurant near Best Western..."</span>,
-  locationBias: { center: anchorLatLng, radius: <span class="hl-red">1200</span> },
-  rankPreference: <span class="hl-green">SearchByTextRankPreference.DISTANCE</span>
-})</pre>
-            <p style="font-size: 0.84rem">
-              <strong>Stop 1</strong> uses a 15 km Lahore bias; <strong>Stop 2</strong> pins within <strong>1.2 km</strong> of the exact hotel!
-            </p>
+            <span class="badge yellow">Step 2 · Google Maps Locks Onto the Hotel</span>
+            <h3>Two-Step Nearby Search</h3>
+            <ul>
+              <li><strong>First:</strong> Google Maps pinpoints <em>Best Western Hotel Gulberg</em> on the map.</li>
+              <li><strong>Second:</strong> It searches for dinner places inside a tight <strong>1.2 km circle</strong> right around that hotel.</li>
+              <li><strong>Sorted by distance:</strong> Picks the closest real dining spot—so you aren't sent across the city!</li>
+            </ul>
           </div>
 
-          <!-- Card 3: Live Places API Results -->
+          <!-- Step 3: Live Results -->
           <div class="card top-blue">
-            <span class="badge blue">Step 3 · What Places API Returns (Per Stop)</span>
-            <pre class="code-block">{
-  <span class="hl-blue">"id"</span>: <span class="hl-green">"&lt;google_place_id&gt;"</span>,
-  <span class="hl-blue">"displayName"</span>: <span class="hl-green">"&lt;Live Venue Name from Google Maps&gt;"</span>,
-  <span class="hl-blue">"formattedAddress"</span>: <span class="hl-green">"&lt;Live Gulberg Street Address&gt;"</span>,
-  <span class="hl-blue">"location"</span>: { <span class="hl-blue">"lat"</span>: 31.51..., <span class="hl-blue">"lng"</span>: 74.34... },
-  <span class="hl-blue">"rating"</span>: 4.6, <span class="hl-blue">"userRatingCount"</span>: 540,
-  <span class="hl-blue">"googleMapsURI"</span>: <span class="hl-green">"https://maps.google.com/?cid=..."</span>
-}</pre>
-            <p style="font-size: 0.84rem">
-              Deduplicated by <code>place.id</code>, rendered in sidebar cards, and pinned via <code>&lt;AdvancedMarker&gt;</code> + numbered <code>&lt;Pin&gt;</code>.
-            </p>
+            <span class="badge blue">Step 3 · Real, Verified Details Come Back</span>
+            <h3>What Google Maps Returns for Each Stop</h3>
+            <ul>
+              <li><strong>Official Place Name &amp; Address</strong> in Lahore</li>
+              <li><strong>Exact Map Location</strong> to drop a pin accurately</li>
+              <li><strong>Live Ratings &amp; Reviews</strong> (e.g., ★ 4.6 · 500+ reviews)</li>
+              <li><strong>Direct Link</strong> to open directions straight in Google Maps</li>
+            </ul>
           </div>
 
-          <!-- Card 4: Modern Routes API -->
+          <!-- Step 4: Pins & Route -->
           <div class="card top-green">
-            <span class="badge green">Step 4 · Routes API Draws Path &amp; ETA</span>
-            <pre class="code-block"><span class="hl-blue">Route.computeRoutes</span>({
-  origin: stop1.location,
-  destination: stop2.location,
-  <span class="hl-muted">// intermediates: [...] for 3–4 stop plans</span>
-  travelMode: <span class="hl-green">"DRIVING"</span>,
-  fields: [<span class="hl-green">"path"</span>, <span class="hl-green">"distanceMeters"</span>, <span class="hl-green">"durationMillis"</span>, <span class="hl-green">"viewport"</span>]
-})
-<span class="hl-muted">// → route.createPolylines() draws the blue path</span>
-<span class="hl-muted">// → map.fitBounds(route.viewport) auto-zooms map</span></pre>
-            <p style="font-size: 0.84rem">
-              Uses modern promise-based <code>Route.computeRoutes()</code> (never legacy <code>DirectionsService</code>) and shows live <code>km · ~min</code> ETA.
-            </p>
+            <span class="badge green">Step 4 · Map Draws Pins &amp; Live Route</span>
+            <h3>Ready-to-Use Visual Itinerary</h3>
+            <ul>
+              <li>Drops numbered pins <strong>①</strong> (Coffee) and <strong>②</strong> (Dinner) onto the Lahore map.</li>
+              <li>Calculates the real driving path from Stop ① → Stop ②.</li>
+              <li>Draws the <strong>blue route line</strong>, auto-zooms the camera, and displays live <strong>distance &amp; travel time</strong> (e.g., <em>2.3 km · ~7 min</em>).</li>
+            </ul>
           </div>
         </div>
       </section>
