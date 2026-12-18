@@ -152,8 +152,27 @@ function LahorePlannerWorkspace() {
           let searchRadius = 15000;
           let rankByDistance = false;
 
-          // If the user requested this stop near a specific landmark/hotel, geocode that anchor first
-          if (intent.anchorQuery) {
+          const wantsUserLocationAnchor =
+            Boolean(intent.nearUserLocation) ||
+            /\b(?:current\s+location|my\s+location|near\s+me|starting\s+(?:point|location))\b/i.test(
+              `${intent.anchorQuery ?? ''} ${intent.searchQuery}`
+            );
+
+          let finalTextQuery = intent.searchQuery;
+
+          if (wantsUserLocationAnchor && userLocation) {
+            // Anchor directly to the user's green 'S' starting pin and rank by closest distance
+            searchCenter = userLocation;
+            searchRadius = 1000;
+            rankByDistance = true;
+            finalTextQuery = intent.searchQuery
+              .replace(
+                /\b(?:from\s+)?(?:near|around|close\s+to|by)\s+(?:my\s+)?(?:current\s+location|location|me|starting\s+(?:point|location))\b/gi,
+                ''
+              )
+              .trim() || intent.searchQuery;
+          } else if (intent.anchorQuery) {
+            // If the user requested this stop near a specific landmark/hotel, geocode that anchor first
             const { places: anchors } = await placesLib.Place.searchByText({
               textQuery: intent.anchorQuery,
               fields: ['location', 'displayName'],
@@ -168,13 +187,12 @@ function LahorePlannerWorkspace() {
               searchCenter = { lat: anchorLoc.lat(), lng: anchorLoc.lng() };
               searchRadius = 1200;
               rankByDistance = true;
+              finalTextQuery = `${intent.searchQuery} near ${intent.anchorQuery}`;
             }
           }
 
           const { places } = await placesLib.Place.searchByText({
-            textQuery: intent.anchorQuery
-              ? `${intent.searchQuery} near ${intent.anchorQuery}`
-              : intent.searchQuery,
+            textQuery: finalTextQuery,
             fields: [
               'id',
               'displayName',

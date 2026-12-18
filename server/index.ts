@@ -46,7 +46,12 @@ const PLAN_SCHEMA = {
           anchorQuery: {
             type: 'string',
             description:
-              'Optional landmark, hotel, mall, or area the user wants this stop near (e.g., "Best Western Hotel Gulberg Lahore"). Omit if no specific anchor is mentioned.',
+              'Optional named landmark, hotel, mall, or area the user wants this stop near (e.g., "Best Western Hotel Gulberg Lahore"). Leave empty if nearUserLocation is true or no specific anchor is mentioned.',
+          },
+          nearUserLocation: {
+            type: 'boolean',
+            description:
+              'Set to true ONLY if the user explicitly asks for this stop near their current location, near me, or near their starting point. When true, set searchQuery to just the venue category (e.g., "pharmacy") and leave anchorQuery empty.',
           },
           whyItFits: {
             type: 'string',
@@ -84,6 +89,17 @@ function buildFallbackPlan(prompt: string, reason: string): PlanResponse {
     if (anchorMatch) {
       const categoryPart = anchorMatch[1].replace(/^[,.\s]+|[,.\s]+$/g, '') || 'restaurant';
       const rawAnchor = anchorMatch[2].replace(/^[,.\s]+|[,.\s]+$/g, '');
+      const isUserLoc = /\b(?:my\s+)?(?:current\s+location|my\s+location|me|starting\s+(?:point|location)|here)\b/i.test(
+        rawAnchor
+      );
+      if (isUserLoc) {
+        return {
+          label: `Stop ${index + 1}: ${shortLabel}`,
+          searchQuery: categoryPart.replace(/\b(?:from|pickup|pick\s*up)\b/gi, '').trim() || categoryPart,
+          nearUserLocation: true,
+          whyItFits: `Searching for "${categoryPart}" right next to your starting location.`,
+        };
+      }
       const anchorQuery = /lahore/i.test(rawAnchor) ? rawAnchor : `${rawAnchor} Lahore`;
       return {
         label: `Stop ${index + 1}: ${shortLabel}`,
