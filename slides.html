@@ -706,35 +706,45 @@
         </div>
       </section>
 
-      <!-- SLIDE 5: Scenario — Without vs With Skills -->
+      <!-- SLIDE 6: Scenario — Without vs With Skills + Progressive Disclosure Meme -->
       <section class="slide">
         <div class="kicker green"><span class="dot"></span> Real Scenario: Skills in Action</div>
-        <h2>Scenario: "Add a Driving vs. Walking Toggle to the Map"</h2>
-        <p class="lead">
-          Same prompt, same model—watch how encoding your team's workflow in a
-          <strong>Skill</strong> changes the outcome.
-        </p>
-        <div class="grid-2">
-          <div class="card top-red tint-red">
+        <h2 style="margin-bottom: 12px">Scenario: "Add a Driving vs. Walking Toggle to the Map"</h2>
+        <div class="grid-2" style="gap: 16px">
+          <div class="card top-red tint-red" style="padding: 16px 18px">
             <span class="badge red">Without a Skill</span>
             <h3>Ad-Hoc, Inconsistent Edits</h3>
             <ul>
-              <li><strong>Partial fix:</strong> Updates only <code>src/App.tsx</code> and forgets <code>shared/types.ts</code>.</li>
-              <li><strong>Breaks resilience:</strong> Updates Gemini prompt but forgets <code>buildFallbackPlan()</code>—demo breaks if Wi-Fi drops.</li>
-              <li><strong>No verification:</strong> Skips <code>tsc --noEmit</code>; leaves a subtle TypeScript error for you to discover on stage.</li>
-              <li><strong>Extra effort:</strong> You spend 3 follow-up prompts fixing what it missed.</li>
+              <li><strong>Partial fix:</strong> Edits only <code>src/App.tsx</code> and forgets <code>shared/types.ts</code>.</li>
+              <li><strong>Breaks fallback:</strong> Updates Gemini but forgets <code>buildFallbackPlan()</code>.</li>
+              <li><strong>No build check:</strong> Skips <code>tsc --noEmit</code>—leaves errors for you to catch live.</li>
             </ul>
           </div>
 
-          <div class="card top-green tint-green">
+          <div class="card top-green tint-green" style="padding: 16px 18px">
             <span class="badge green">With itinerary-feature Skill</span>
             <h3>Predictable, Production-Grade Execution</h3>
             <ul>
-              <li><strong>Auto-triggered:</strong> Agent reads <code>itinerary-feature/SKILL.md</code> without you even mentioning it.</li>
-              <li><strong>Full-stack alignment:</strong> Updates <code>shared/types.ts</code> → <code>server/index.ts</code> (both Gemini &amp; Fallback) → <code>src/App.tsx</code>.</li>
-              <li><strong>Maps ToS safe:</strong> Keeps <code>mapId="DEMO_MAP_ID"</code> &amp; never hallucinates venues.</li>
-              <li><strong>Self-verified:</strong> Runs <code>npm run typecheck &amp;&amp; npm run build</code> before replying.</li>
+              <li><strong>Auto-triggered:</strong> Loads <code>itinerary-feature/SKILL.md</code> on demand.</li>
+              <li><strong>Full-stack alignment:</strong> Updates types → Gemini + Fallback → React UI.</li>
+              <li><strong>Self-verified:</strong> Runs <code>npm run typecheck &amp;&amp; npm run build</code> automatically.</li>
             </ul>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top: 14px; padding: 12px 16px; gap: 8px">
+          <img
+            src="./slide-images/meme-skills.jpg"
+            alt="Funny split comic comparing a robot buried under towering binders versus a calm robot pulling one green folder off a tidy shelf"
+            style="width: 100%; max-height: 175px; object-fit: contain; display: block; border-radius: 10px"
+          />
+          <div class="grid-2" style="gap: 16px; text-align: center">
+            <p style="font-size: 0.88rem; color: var(--g-red-dark); font-weight: 700">
+              "Stuffing every team rule into one 10,000-line prompt"
+            </p>
+            <p style="font-size: 0.88rem; color: var(--g-green-dark); font-weight: 700">
+              "Progressive Disclosure: grab just the 1 slim Skill you need"
+            </p>
           </div>
         </div>
       </section>
@@ -900,18 +910,19 @@
             <text x="862" y="217" text-anchor="middle" fill="#5F6368" font-size="11">Deploy to Cloud Run live</text>
           </svg>
         </div>
-        <div class="grid-3">
-          <div class="card top-blue">
-            <h3>Always Up-to-Date</h3>
-            <p>Queries live upstream SDK docs instead of relying on stale model weights.</p>
-          </div>
-          <div class="card top-yellow">
-            <h3>Real Context, Not Paste</h3>
-            <p>Reads live GitHub issues, Figma designs, DB schemas, or Cloud logs directly.</p>
-          </div>
-          <div class="card top-green">
-            <h3>End-to-End Action</h3>
-            <p>Not just advice—actually creates PRs, queries services, or deploys to Cloud Run.</p>
+        <div class="card" style="padding: 12px 16px; gap: 8px">
+          <img
+            src="./slide-images/meme-mcp.jpg"
+            alt="Funny split comic comparing a robot handing over a dusty floppy disk and cobwebbed map versus a modern robot plugged into live cloud docs with a USB-C cable"
+            style="width: 100%; max-height: 185px; object-fit: contain; display: block; border-radius: 10px"
+          />
+          <div class="grid-2" style="gap: 16px; text-align: center">
+            <p style="font-size: 0.88rem; color: var(--g-red-dark); font-weight: 700">
+              "Here's that 2024 deprecated API you didn't ask for!"
+            </p>
+            <p style="font-size: 0.88rem; color: var(--g-green-dark); font-weight: 700">
+              "Plugged straight into live upstream docs via MCP"
+            </p>
           </div>
         </div>
       </section>
@@ -1105,45 +1116,56 @@
         </div>
       </section>
 
-      <!-- SLIDE 10: Live Demo Roadmap -->
+      <!-- SLIDE 14: Live Demo Roadmap + Conference Wi-Fi Meme -->
       <section class="slide">
         <div class="kicker"><span class="dot"></span> Switching to Live Demo</div>
-        <h2>What We're About to Build &amp; Test Live</h2>
-        <p class="lead">
-          Let's open Antigravity and the running Lahore AI Guide app and walk through all 4 steps
-          in real time:
-        </p>
-        <div class="grid-4">
-          <div class="card top-blue">
-            <span class="step-num blue">1</span>
-            <h3>Always-On Rules</h3>
-            <p>
-              Open <code>GEMINI.md</code>, add a new Lahore demo preset, and watch Antigravity
-              enforce TypeScript &amp; run <code>typecheck</code> automatically.
-            </p>
+        <h2 style="margin-bottom: 14px">What We're About to Build &amp; Test Live</h2>
+        <div class="split-50-50" style="gap: 24px">
+          <div class="step-points" style="gap: 11px">
+            <div class="point-item" style="display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px">
+              <span class="step-num blue" style="flex-shrink: 0; margin: 0">1</span>
+              <div>
+                <strong>Always-On Rules (<code>GEMINI.md</code>)</strong><br />
+                Add a new Lahore preset and watch Antigravity auto-enforce TypeScript &amp; run <code>typecheck</code>.
+              </div>
+            </div>
+            <div class="point-item" style="display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px">
+              <span class="step-num green" style="flex-shrink: 0; margin: 0">2</span>
+              <div>
+                <strong>Custom Skill (Progressive Disclosure)</strong><br />
+                Ask for a <strong>Driving vs. Walking</strong> toggle and watch <code>itinerary-feature/SKILL.md</code> trigger live.
+              </div>
+            </div>
+            <div class="point-item" style="display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px">
+              <span class="step-num yellow" style="flex-shrink: 0; margin: 0">3</span>
+              <div>
+                <strong>Plugins &amp; MCP (<code>gemini-api-docs</code>)</strong><br />
+                Query live Gemini SDK streaming docs directly over MCP—zero guesswork!
+              </div>
+            </div>
+            <div class="point-item" style="display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px">
+              <span class="step-num red" style="flex-shrink: 0; margin: 0">4</span>
+              <div>
+                <strong>Team Scale in Git (<code>.agents/</code>)</strong><br />
+                Show everything committed on GitHub ready for your team to clone.
+              </div>
+            </div>
           </div>
-          <div class="card top-green">
-            <span class="step-num green">2</span>
-            <h3>Custom Skill</h3>
-            <p>
-              Ask for a <strong>Driving vs. Walking</strong> toggle and watch
-              <code>itinerary-feature/SKILL.md</code> load via progressive disclosure.
-            </p>
-          </div>
-          <div class="card top-yellow">
-            <span class="step-num yellow">3</span>
-            <h3>Plugins &amp; MCP</h3>
-            <p>
-              Query live Gemini SDK streaming docs directly via the
-              <code>gemini-api-docs</code> MCP server (zero guesswork!).
-            </p>
-          </div>
-          <div class="card top-red">
-            <span class="step-num red">4</span>
-            <h3>Team Scale in Git</h3>
-            <p>
-              Inspect <code>.agents/</code> &amp; <code>GEMINI.md</code> on GitHub—ready for any
-              teammate to clone and run.
+
+          <div class="card top-green tint-green" style="padding: 16px 18px; align-items: center; text-align: center">
+            <span class="badge green" style="align-self: center">Live Demo Insurance Activated</span>
+            <div style="width: 100%; background: #ffffff; border: 1px solid var(--border); border-radius: 14px; padding: 8px; margin: 6px 0">
+              <img
+                src="./slide-images/meme-live-demo.jpg"
+                alt="Funny comic of a cool developer in sunglasses on stage deflecting a red broken Wi-Fi lightning bolt with a glowing green shield"
+                style="width: 100%; max-height: 270px; object-fit: contain; display: block; border-radius: 10px"
+              />
+            </div>
+            <h3 style="font-size: 1.08rem; color: var(--g-green-dark)">
+              "Conference Wi-Fi Gods? Meet Auto Fallback Planner."
+            </h3>
+            <p style="font-size: 0.9rem">
+              Let's switch to the live app and Antigravity right now!
             </p>
           </div>
         </div>
