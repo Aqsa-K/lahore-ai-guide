@@ -32,32 +32,70 @@ function LahorePlannerWorkspace() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [routeSummary, setRouteSummary] = useState<string | null>(null);
   const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null);
+  const [startLabel, setStartLabel] = useState<string>('');
+  const [startInput, setStartInput] = useState<string>('');
   const [locating, setLocating] = useState(false);
+  const [locationNote, setLocationNote] = useState<string | null>(null);
 
   const selectedStop = stops.find((s) => s.id === selectedId) ?? null;
 
   const handleUseMyLocation = useCallback(() => {
     if (!navigator.geolocation) {
-      setError('Geolocation is not supported in this browser.');
+      setLocationNote('Geolocation is unavailable here—type a starting place in Lahore below.');
       return;
     }
     setLocating(true);
-    setError(null);
+    setLocationNote(null);
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         const loc = { lat: pos.coords.latitude, lng: pos.coords.longitude };
         setUserLocation(loc);
+        setStartLabel('My Current Location');
         setLocating(false);
         map?.panTo(loc);
         map?.setZoom(14);
       },
       (geoErr) => {
         setLocating(false);
-        setError(`Could not get current location (${geoErr.message}).`);
+        setLocationNote(
+          `Browser location unavailable (${geoErr.message || 'blocked in embedded view'}). Open http://localhost:5173 in Chrome/Safari or type a starting spot below.`
+        );
       },
-      { enableHighAccuracy: true, timeout: 10000 }
+      { enableHighAccuracy: false, timeout: 6000, maximumAge: 60000 }
     );
   }, [map]);
+
+  const handleSetCustomStart = useCallback(async () => {
+    const query = startInput.trim();
+    if (!query || !placesLib) return;
+    setLocating(true);
+    setLocationNote(null);
+    try {
+      const textQuery = /lahore/i.test(query) ? query : `${query}, Lahore`;
+      const { places } = await placesLib.Place.searchByText({
+        textQuery,
+        fields: ['location', 'displayName'],
+        locationBias: { center: LAHORE_CENTER, radius: 20000 },
+        maxResultCount: 1,
+      });
+      const match = places[0];
+      if (!match?.location) {
+        setLocationNote(`Couldn't find "${query}" in Lahore. Try a nearby landmark.`);
+        return;
+      }
+      const loc = { lat: match.location.lat(), lng: match.location.lng() };
+      setUserLocation(loc);
+      setStartLabel(match.displayName ?? query);
+      setStartInput('');
+      map?.panTo(loc);
+      map?.setZoom(14);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Lookup failed';
+      setLocationNote(`Could not set start location (${msg}).`);
+    } finally {
+      setLocating(false);
+    }
+  }, [startInput, placesLib, map]);
 
   useEffect(() => {
     if (!map) return;
@@ -212,33 +250,64 @@ function LahorePlannerWorkspace() {
           </div>
         </div>
 
-        <div className="location-row">
-          {userLocation ? (
-            <>
-              <span style={{ color: '#34d399', fontWeight: 600 }}>
-                📍 Starting from My Location
-              </span>
+        <div className="location-card">
+          <div className="location-row">
+            {userLocation ? (
+              <>
+                <span style={{ color: '#34d399', fontWeight: 600 }}>
+                  📍 Start: {startLabel || 'Current Location'}
+                </span>
+                <button
+                  type="button"
+                  className="loc-clear"
+                  onClick={() => {
+                    setUserLocation(null);
+                    setStartLabel('');
+                    setLocationNote(null);
+                  }}
+                >
+                  Clear
+                </button>
+              </>
+            ) : (
+              <>
+                <span style={{ color: '#94a3b8' }}>Starting point: Stop 1</span>
+                <button
+                  type="button"
+                  className="loc-btn"
+                  onClick={handleUseMyLocation}
+                  disabled={locating}
+                >
+                  {locating ? 'Locating...' : '📍 Use My Location'}
+                </button>
+              </>
+            )}
+          </div>
+          {!userLocation && (
+            <form
+              className="start-form"
+              onSubmit={(e) => {
+                e.preventDefault();
+                void handleSetCustomStart();
+              }}
+            >
+              <input
+                className="start-input"
+                type="text"
+                value={startInput}
+                onChange={(e) => setStartInput(e.target.value)}
+                placeholder="Or type start (e.g. Packages Mall, DHA Phase 5)"
+              />
               <button
-                type="button"
-                className="loc-clear"
-                onClick={() => setUserLocation(null)}
+                className="start-set-btn"
+                type="submit"
+                disabled={locating || !placesLib || !startInput.trim()}
               >
-                Clear
+                Set
               </button>
-            </>
-          ) : (
-            <>
-              <span style={{ color: '#94a3b8' }}>Starting point: Stop 1</span>
-              <button
-                type="button"
-                className="loc-btn"
-                onClick={handleUseMyLocation}
-                disabled={locating}
-              >
-                {locating ? 'Locating...' : '📍 Use My Location'}
-              </button>
-            </>
+            </form>
           )}
+          {locationNote && <div className="loc-note">{locationNote}</div>}
         </div>
 
         <form
