@@ -893,7 +893,93 @@
         </div>
       </section>
 
-      <!-- SLIDE 9: Live Demo Roadmap -->
+      <!-- SLIDE 9: Under the Hood — Concrete Request Walkthrough -->
+      <section class="slide">
+        <div class="kicker yellow"><span class="dot"></span> Under the Hood · Example Trace</div>
+        <h2>Data Flow Walkthrough: From Prompt to Live Lahore Route</h2>
+        <p class="lead" style="margin-bottom: 14px">
+          Example prompt:
+          <code>"Quiet specialty coffee shop in Gulberg with Wi-Fi, then dinner near Best Western Hotel Gulberg"</code>
+        </p>
+        <div class="grid-2" style="gap: 16px">
+          <!-- Card 1: Gemini Structured Output -->
+          <div class="card top-red">
+            <span class="badge red">Step 1 · Gemini API Output (Structured JSON)</span>
+            <pre class="code-block">{
+  <span class="hl-blue">"travelMode"</span>: <span class="hl-green">"DRIVING"</span>,
+  <span class="hl-blue">"stops"</span>: [
+    {
+      <span class="hl-blue">"label"</span>: <span class="hl-green">"Specialty Coffee"</span>,
+      <span class="hl-blue">"searchQuery"</span>: <span class="hl-green">"quiet specialty coffee shop wifi Gulberg Lahore"</span>
+    },
+    {
+      <span class="hl-blue">"label"</span>: <span class="hl-green">"Nearby Dinner"</span>,
+      <span class="hl-blue">"searchQuery"</span>: <span class="hl-green">"dinner restaurant"</span>,
+      <span class="hl-red">"anchorQuery"</span>: <span class="hl-green">"Best Western Hotel Gulberg Lahore"</span>
+    }
+  ]
+}</pre>
+            <p style="font-size: 0.84rem">
+              <strong>Key rule:</strong> Gemini outputs <em>search intents + optional anchor</em>—never invented place names or coordinates.
+            </p>
+          </div>
+
+          <!-- Card 2: Places API Anchor + Text Search -->
+          <div class="card top-yellow">
+            <span class="badge yellow">Step 2 · Places API (New) Anchor + Search</span>
+            <pre class="code-block"><span class="hl-muted">// 2a. Resolve anchor hotel coordinates first</span>
+<span class="hl-blue">Place.searchByText</span>({
+  textQuery: <span class="hl-green">"Best Western Hotel Gulberg Lahore"</span>,
+  fields: [<span class="hl-green">"location"</span>, <span class="hl-green">"displayName"</span>]
+}) <span class="hl-muted">// → returns anchorLatLng { lat, lng }</span>
+
+<span class="hl-muted">// 2b. Search dinner tightly around that anchor</span>
+<span class="hl-blue">Place.searchByText</span>({
+  textQuery: <span class="hl-green">"dinner restaurant near Best Western..."</span>,
+  locationBias: { center: anchorLatLng, radius: <span class="hl-red">1200</span> },
+  rankPreference: <span class="hl-green">SearchByTextRankPreference.DISTANCE</span>
+})</pre>
+            <p style="font-size: 0.84rem">
+              <strong>Stop 1</strong> uses a 15 km Lahore bias; <strong>Stop 2</strong> pins within <strong>1.2 km</strong> of the exact hotel!
+            </p>
+          </div>
+
+          <!-- Card 3: Live Places API Results -->
+          <div class="card top-blue">
+            <span class="badge blue">Step 3 · What Places API Returns (Per Stop)</span>
+            <pre class="code-block">{
+  <span class="hl-blue">"id"</span>: <span class="hl-green">"&lt;google_place_id&gt;"</span>,
+  <span class="hl-blue">"displayName"</span>: <span class="hl-green">"&lt;Live Venue Name from Google Maps&gt;"</span>,
+  <span class="hl-blue">"formattedAddress"</span>: <span class="hl-green">"&lt;Live Gulberg Street Address&gt;"</span>,
+  <span class="hl-blue">"location"</span>: { <span class="hl-blue">"lat"</span>: 31.51..., <span class="hl-blue">"lng"</span>: 74.34... },
+  <span class="hl-blue">"rating"</span>: 4.6, <span class="hl-blue">"userRatingCount"</span>: 540,
+  <span class="hl-blue">"googleMapsURI"</span>: <span class="hl-green">"https://maps.google.com/?cid=..."</span>
+}</pre>
+            <p style="font-size: 0.84rem">
+              Deduplicated by <code>place.id</code>, rendered in sidebar cards, and pinned via <code>&lt;AdvancedMarker&gt;</code> + numbered <code>&lt;Pin&gt;</code>.
+            </p>
+          </div>
+
+          <!-- Card 4: Modern Routes API -->
+          <div class="card top-green">
+            <span class="badge green">Step 4 · Routes API Draws Path &amp; ETA</span>
+            <pre class="code-block"><span class="hl-blue">Route.computeRoutes</span>({
+  origin: stop1.location,
+  destination: stop2.location,
+  <span class="hl-muted">// intermediates: [...] for 3–4 stop plans</span>
+  travelMode: <span class="hl-green">"DRIVING"</span>,
+  fields: [<span class="hl-green">"path"</span>, <span class="hl-green">"distanceMeters"</span>, <span class="hl-green">"durationMillis"</span>, <span class="hl-green">"viewport"</span>]
+})
+<span class="hl-muted">// → route.createPolylines() draws the blue path</span>
+<span class="hl-muted">// → map.fitBounds(route.viewport) auto-zooms map</span></pre>
+            <p style="font-size: 0.84rem">
+              Uses modern promise-based <code>Route.computeRoutes()</code> (never legacy <code>DirectionsService</code>) and shows live <code>km · ~min</code> ETA.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 10: Live Demo Roadmap -->
       <section class="slide">
         <div class="kicker"><span class="dot"></span> Switching to Live Demo</div>
         <h2>What We're About to Build &amp; Test Live</h2>
@@ -937,7 +1023,7 @@
         </div>
       </section>
 
-      <!-- SLIDE 10: Takeaway & Q&A -->
+      <!-- SLIDE 11: Takeaway & Q&A -->
       <section class="slide">
         <div class="kicker green"><span class="dot"></span> Try It Yourself &amp; Q&amp;A</div>
         <h2>Clone the Repo &amp; Run It in 60 Seconds</h2>
@@ -981,7 +1067,7 @@
         <strong>Cmd + P</strong> Save as PDF
       </div>
       <div class="nav-btns">
-        <span id="counter">1 / 10</span>
+        <span id="counter">1 / 11</span>
         <button class="nav-btn" id="prevBtn" type="button">← Prev</button>
         <button class="nav-btn" id="nextBtn" type="button">Next →</button>
       </div>
