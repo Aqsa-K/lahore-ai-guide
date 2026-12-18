@@ -3,6 +3,7 @@ import { useMap, useMapsLibrary } from '@vis.gl/react-google-maps';
 import type { ResolvedStop } from '../../shared/types';
 
 interface RouteOverlayProps {
+  startLocation?: { lat: number; lng: number } | null;
   stops: ResolvedStop[];
   travelMode: 'DRIVING' | 'WALKING';
   onRouteSummary?: (summary: string | null) => void;
@@ -12,15 +13,24 @@ interface RouteOverlayProps {
  * Draws a multi-stop route using the modern Maps JS Routes API (`Route.computeRoutes`).
  * Uses refs + primitive keys to prevent render/quota loops.
  */
-export function RouteOverlay({ stops, travelMode, onRouteSummary }: RouteOverlayProps) {
+export function RouteOverlay({
+  startLocation,
+  stops,
+  travelMode,
+  onRouteSummary,
+}: RouteOverlayProps) {
   const map = useMap();
   const routesLib = useMapsLibrary('routes');
   const polylinesRef = useRef<google.maps.Polyline[]>([]);
   const lastKeyRef = useRef<string>('');
 
+  const waypoints = startLocation
+    ? [startLocation, ...stops.map((s) => s.location)]
+    : stops.map((s) => s.location);
+
   const routeKey =
-    stops.length >= 2
-      ? `${travelMode}|${stops.map((s) => `${s.location.lat.toFixed(5)},${s.location.lng.toFixed(5)}`).join(';')}`
+    waypoints.length >= 2
+      ? `${travelMode}|${waypoints.map((p) => `${p.lat.toFixed(5)},${p.lng.toFixed(5)}`).join(';')}`
       : '';
 
   useEffect(() => {
@@ -43,9 +53,9 @@ export function RouteOverlay({ stops, travelMode, onRouteSummary }: RouteOverlay
     }
 
     let cancelled = false;
-    const origin = stops[0].location;
-    const destination = stops[stops.length - 1].location;
-    const intermediates = stops.slice(1, -1).map((s) => ({ location: s.location }));
+    const origin = waypoints[0];
+    const destination = waypoints[waypoints.length - 1];
+    const intermediates = waypoints.slice(1, -1).map((loc) => ({ location: loc }));
 
     const request = {
       origin,
@@ -110,7 +120,7 @@ export function RouteOverlay({ stops, travelMode, onRouteSummary }: RouteOverlay
     return () => {
       cancelled = true;
     };
-  }, [map, routesLib, routeKey, travelMode, stops, onRouteSummary]);
+  }, [map, routesLib, routeKey, travelMode, onRouteSummary]);
 
   return null;
 }

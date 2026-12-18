@@ -31,22 +31,52 @@ function LahorePlannerWorkspace() {
   const [stops, setStops] = useState<ResolvedStop[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [routeSummary, setRouteSummary] = useState<string | null>(null);
+  const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null);
+  const [locating, setLocating] = useState(false);
 
   const selectedStop = stops.find((s) => s.id === selectedId) ?? null;
 
+  const handleUseMyLocation = useCallback(() => {
+    if (!navigator.geolocation) {
+      setError('Geolocation is not supported in this browser.');
+      return;
+    }
+    setLocating(true);
+    setError(null);
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const loc = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        setUserLocation(loc);
+        setLocating(false);
+        map?.panTo(loc);
+        map?.setZoom(14);
+      },
+      (geoErr) => {
+        setLocating(false);
+        setError(`Could not get current location (${geoErr.message}).`);
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  }, [map]);
+
   useEffect(() => {
-    if (!map || stops.length === 0) return;
-    if (stops.length === 1) {
-      map.panTo(stops[0].location);
+    if (!map) return;
+    const allPoints = [
+      ...(userLocation ? [userLocation] : []),
+      ...stops.map((s) => s.location),
+    ];
+    if (allPoints.length === 0) return;
+    if (allPoints.length === 1) {
+      map.panTo(allPoints[0]);
       map.setZoom(14);
       return;
     }
     const bounds = new google.maps.LatLngBounds();
-    for (const stop of stops) {
-      bounds.extend(stop.location);
+    for (const pt of allPoints) {
+      bounds.extend(pt);
     }
     map.fitBounds(bounds, 70);
-  }, [map, stops]);
+  }, [map, stops, userLocation]);
 
   const handlePlan = useCallback(
     async (textToPlan: string) => {
@@ -80,7 +110,7 @@ function LahorePlannerWorkspace() {
 
         for (let i = 0; i < planData.stops.length; i++) {
           const intent = planData.stops[i];
-          let searchCenter = LAHORE_CENTER;
+          let searchCenter = i === 0 && userLocation ? userLocation : LAHORE_CENTER;
           let searchRadius = 15000;
           let rankByDistance = false;
 
@@ -158,7 +188,7 @@ function LahorePlannerWorkspace() {
         setLoading(false);
       }
     },
-    [placesLib]
+    [placesLib, userLocation]
   );
 
   return (
@@ -180,6 +210,35 @@ function LahorePlannerWorkspace() {
               <span className="badge">Ready</span>
             )}
           </div>
+        </div>
+
+        <div className="location-row">
+          {userLocation ? (
+            <>
+              <span style={{ color: '#34d399', fontWeight: 600 }}>
+                📍 Starting from My Location
+              </span>
+              <button
+                type="button"
+                className="loc-clear"
+                onClick={() => setUserLocation(null)}
+              >
+                Clear
+              </button>
+            </>
+          ) : (
+            <>
+              <span style={{ color: '#94a3b8' }}>Starting point: Stop 1</span>
+              <button
+                type="button"
+                className="loc-btn"
+                onClick={handleUseMyLocation}
+                disabled={locating}
+              >
+                {locating ? 'Locating...' : '📍 Use My Location'}
+              </button>
+            </>
+          )}
         </div>
 
         <form
@@ -276,6 +335,17 @@ function LahorePlannerWorkspace() {
           gestureHandling="greedy"
           internalUsageAttributionIds={['gmp_git_agentskills_v1']}
         >
+          {userLocation && (
+            <AdvancedMarker position={userLocation} title="Your Starting Location">
+              <Pin
+                background="#34a853"
+                borderColor="#137333"
+                glyphColor="#ffffff"
+                glyphText="S"
+              />
+            </AdvancedMarker>
+          )}
+
           {stops.map((stop) => (
             <AdvancedMarker
               key={stop.id}
@@ -311,8 +381,9 @@ function LahorePlannerWorkspace() {
             </InfoWindow>
           )}
 
-          {plan && stops.length >= 2 && (
+          {plan && (userLocation ? 1 : 0) + stops.length >= 2 && (
             <RouteOverlay
+              startLocation={userLocation}
               stops={stops}
               travelMode={plan.travelMode}
               onRouteSummary={setRouteSummary}
