@@ -5,6 +5,16 @@
 
 ---
 
+## Live Audience Poll (Hosted on Cloud Run)
+- **Audience Voting Page (QR code is on Slide 2):** `https://antigravity-workshop-poll-811348738091.asia-south1.run.app/`
+- **Speaker Leaderboard & Moderation (star safe wildcards / Reset Votes before going on stage):** `https://antigravity-workshop-poll-811348738091.asia-south1.run.app/speaker`
+- **Live Agent Winner JSON API:** `https://antigravity-workshop-poll-811348738091.asia-south1.run.app/api/winner`
+
+**Live Stage Prompt (triggers `.agents/skills/audience-poll-build/SKILL.md` automatically!):**
+> Fetch the live audience poll winners and apply the winning Rule and Feature to Lahore AI Guide.
+
+---
+
 ## Before Going on Stage (5 mins prep)
 1. Open this folder (`lahore-ai-guide`) as your active workspace in Antigravity.
 2. Copy `.env.example` → `.env`:
