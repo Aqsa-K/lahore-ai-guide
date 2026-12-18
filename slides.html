@@ -6,17 +6,28 @@
     <title>Google Antigravity Workshop — Lahore AI Guide</title>
     <style>
       :root {
-        --bg: #080d1a;
-        --surface: #11192e;
-        --surface-2: #182340;
-        --border: #26355a;
-        --text: #f8fafc;
-        --muted: #94a3b8;
-        --blue: #38bdf8;
-        --indigo: #818cf8;
-        --green: #34d399;
-        --amber: #fbbf24;
-        --rose: #fb7185;
+        /* Google Brand Palette */
+        --g-blue: #4285f4;
+        --g-blue-soft: #e8f0fe;
+        --g-blue-dark: #1967d2;
+        --g-red: #ea4335;
+        --g-red-soft: #fce8e6;
+        --g-red-dark: #c5221f;
+        --g-yellow: #fbbc05;
+        --g-yellow-soft: #fef7e0;
+        --g-yellow-dark: #b06000;
+        --g-green: #34a853;
+        --g-green-soft: #e6f4ea;
+        --g-green-dark: #137333;
+
+        /* Clean Light Surfaces */
+        --bg: #ffffff;
+        --surface: #f8f9fa;
+        --surface-card: #ffffff;
+        --border: #dadce0;
+        --ink: #202124;
+        --ink-2: #5f6368;
+        --shadow: 0 2px 10px rgba(60, 64, 67, 0.08), 0 1px 3px rgba(60, 64, 67, 0.06);
       }
 
       * {
@@ -30,15 +41,34 @@
         width: 100%;
         height: 100%;
         background: var(--bg);
-        color: var(--text);
-        font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        color: var(--ink);
+        font-family: 'Google Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
+          sans-serif;
         overflow: hidden;
+        -webkit-font-smoothing: antialiased;
       }
+
+      /* 4-color Google brand bar at top */
+      .google-bar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 6px;
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr 1fr;
+        z-index: 20;
+      }
+      .google-bar span:nth-child(1) { background: var(--g-blue); }
+      .google-bar span:nth-child(2) { background: var(--g-red); }
+      .google-bar span:nth-child(3) { background: var(--g-yellow); }
+      .google-bar span:nth-child(4) { background: var(--g-green); }
 
       .deck {
         position: relative;
         width: 100vw;
         height: 100vh;
+        background: var(--bg);
       }
 
       .slide {
@@ -47,183 +77,285 @@
         display: none;
         flex-direction: column;
         justify-content: center;
-        padding: 64px 88px 88px;
-        background:
-          radial-gradient(900px 500px at 88% 12%, rgba(56, 189, 248, 0.14), transparent 60%),
-          radial-gradient(700px 450px at 10% 90%, rgba(129, 140, 248, 0.12), transparent 60%),
-          var(--bg);
+        padding: 46px 72px 76px;
+        background: #ffffff;
+        overflow-y: auto;
       }
 
       .slide.active {
         display: flex;
       }
 
-      .kicker {
-        font-size: 0.9rem;
-        font-weight: 700;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-        color: var(--blue);
-        margin-bottom: 16px;
+      /* Subtle corner Google dots decoration */
+      .slide::after {
+        content: '';
+        position: absolute;
+        top: 26px;
+        right: 36px;
+        width: 58px;
+        height: 10px;
+        background:
+          radial-gradient(circle 4px at 5px 5px, var(--g-blue) 98%, transparent),
+          radial-gradient(circle 4px at 21px 5px, var(--g-red) 98%, transparent),
+          radial-gradient(circle 4px at 37px 5px, var(--g-yellow) 98%, transparent),
+          radial-gradient(circle 4px at 53px 5px, var(--g-green) 98%, transparent);
+        opacity: 0.9;
+        pointer-events: none;
       }
+
+      .kicker {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.82rem;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--g-blue-dark);
+        margin-bottom: 10px;
+      }
+
+      .kicker .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--g-blue);
+      }
+      .kicker.red { color: var(--g-red-dark); }
+      .kicker.red .dot { background: var(--g-red); }
+      .kicker.green { color: var(--g-green-dark); }
+      .kicker.green .dot { background: var(--g-green); }
+      .kicker.yellow { color: var(--g-yellow-dark); }
+      .kicker.yellow .dot { background: var(--g-yellow); }
 
       h1 {
         margin: 0;
-        font-size: clamp(2.6rem, 5vw, 4.4rem);
+        font-size: clamp(2.4rem, 4.6vw, 3.9rem);
+        font-weight: 700;
         line-height: 1.08;
         letter-spacing: -0.03em;
+        color: var(--ink);
       }
 
       h2 {
-        margin: 0 0 28px;
-        font-size: clamp(2rem, 3.6vw, 3rem);
-        line-height: 1.14;
+        margin: 0 0 18px;
+        font-size: clamp(1.7rem, 3vw, 2.45rem);
+        font-weight: 700;
+        line-height: 1.15;
         letter-spacing: -0.025em;
+        color: var(--ink);
+      }
+
+      .lead {
+        margin: 0 0 20px;
+        font-size: clamp(1rem, 1.4vw, 1.18rem);
+        color: var(--ink-2);
+        max-width: 920px;
+        line-height: 1.5;
       }
 
       .subtitle {
-        margin-top: 22px;
-        font-size: clamp(1.15rem, 1.8vw, 1.55rem);
-        color: var(--muted);
-        max-width: 820px;
-        line-height: 1.5;
+        margin-top: 18px;
+        font-size: clamp(1.1rem, 1.6vw, 1.4rem);
+        color: var(--ink-2);
+        max-width: 840px;
+        line-height: 1.55;
       }
 
       .pill-row {
         display: flex;
         flex-wrap: wrap;
-        gap: 12px;
-        margin-top: 34px;
+        gap: 10px;
+        margin-top: 28px;
       }
 
       .pill {
-        padding: 10px 18px;
+        padding: 9px 16px;
         border-radius: 999px;
-        background: var(--surface);
-        border: 1px solid var(--border);
-        font-size: 0.98rem;
+        font-size: 0.92rem;
         font-weight: 600;
-        color: var(--text);
+        border: 1.5px solid transparent;
       }
+      .pill.blue { background: var(--g-blue-soft); color: var(--g-blue-dark); border-color: rgba(66, 133, 244, 0.35); }
+      .pill.green { background: var(--g-green-soft); color: var(--g-green-dark); border-color: rgba(52, 168, 83, 0.35); }
+      .pill.yellow { background: var(--g-yellow-soft); color: var(--g-yellow-dark); border-color: rgba(251, 188, 5, 0.55); }
+      .pill.red { background: var(--g-red-soft); color: var(--g-red-dark); border-color: rgba(234, 67, 53, 0.35); }
 
-      .grid-2 {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 24px;
-      }
-
-      .grid-3 {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 22px;
-      }
-
-      .grid-4 {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 20px;
-      }
+      .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+      .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+      .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+      .split-45-55 { display: grid; grid-template-columns: 0.95fr 1.15fr; gap: 22px; align-items: stretch; }
 
       .card {
-        background: var(--surface);
+        background: var(--surface-card);
         border: 1px solid var(--border);
-        border-radius: 18px;
-        padding: 26px;
+        border-radius: 16px;
+        padding: 20px 22px;
+        box-shadow: var(--shadow);
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        gap: 8px;
       }
+
+      .card.top-blue { border-top: 4px solid var(--g-blue); }
+      .card.top-red { border-top: 4px solid var(--g-red); }
+      .card.top-yellow { border-top: 4px solid var(--g-yellow); }
+      .card.top-green { border-top: 4px solid var(--g-green); }
+
+      .card.tint-red { background: #fffafa; border-color: rgba(234, 67, 53, 0.35); }
+      .card.tint-green { background: #f8fdf9; border-color: rgba(52, 168, 83, 0.4); }
+      .card.tint-blue { background: #f8fbff; border-color: rgba(66, 133, 244, 0.35); }
 
       .card h3 {
         margin: 0;
-        font-size: 1.25rem;
-        letter-spacing: -0.01em;
+        font-size: 1.12rem;
+        font-weight: 700;
+        color: var(--ink);
       }
 
       .card p {
         margin: 0;
-        font-size: 1rem;
-        color: var(--muted);
-        line-height: 1.5;
+        font-size: 0.94rem;
+        color: var(--ink-2);
+        line-height: 1.48;
       }
 
-      .tag {
+      .card ul {
+        margin: 6px 0 0;
+        padding-left: 18px;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        font-size: 0.92rem;
+        color: var(--ink-2);
+        line-height: 1.42;
+      }
+
+      .card li strong {
+        color: var(--ink);
+      }
+
+      .badge {
         display: inline-block;
         align-self: flex-start;
-        font-size: 0.78rem;
+        font-size: 0.72rem;
         font-weight: 700;
-        letter-spacing: 0.05em;
+        letter-spacing: 0.06em;
         text-transform: uppercase;
-        padding: 4px 10px;
+        padding: 3px 10px;
         border-radius: 999px;
-        background: var(--surface-2);
-        border: 1px solid var(--border);
       }
-
-      .tag.blue { color: var(--blue); border-color: rgba(56, 189, 248, 0.4); }
-      .tag.green { color: var(--green); border-color: rgba(52, 211, 153, 0.4); }
-      .tag.indigo { color: var(--indigo); border-color: rgba(129, 140, 248, 0.4); }
-      .tag.amber { color: var(--amber); border-color: rgba(251, 191, 36, 0.4); }
-      .tag.rose { color: var(--rose); border-color: rgba(251, 113, 133, 0.4); }
+      .badge.blue { background: var(--g-blue-soft); color: var(--g-blue-dark); }
+      .badge.red { background: var(--g-red-soft); color: var(--g-red-dark); }
+      .badge.yellow { background: var(--g-yellow-soft); color: var(--g-yellow-dark); }
+      .badge.green { background: var(--g-green-soft); color: var(--g-green-dark); }
 
       code {
         font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-        font-size: 0.9em;
-        background: rgba(15, 23, 42, 0.85);
+        font-size: 0.86em;
+        background: #f1f3f4;
+        color: var(--g-blue-dark);
+        padding: 2px 6px;
+        border-radius: 5px;
+      }
+
+      .code-block {
+        margin: 6px 0 0;
+        padding: 13px 15px;
+        border-radius: 12px;
+        background: #f8f9fa;
         border: 1px solid var(--border);
-        padding: 2px 8px;
-        border-radius: 6px;
-        color: var(--blue);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.78rem;
+        line-height: 1.5;
+        color: var(--ink);
+        white-space: pre-wrap;
+        overflow-x: auto;
       }
+      .code-block .hl-blue { color: var(--g-blue-dark); font-weight: 600; }
+      .code-block .hl-green { color: var(--g-green-dark); font-weight: 600; }
+      .code-block .hl-red { color: var(--g-red-dark); font-weight: 600; }
+      .code-block .hl-muted { color: var(--ink-2); }
 
-      .flow {
-        display: grid;
-        grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr;
+      .diagram-box {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 16px;
+        display: flex;
         align-items: center;
-        gap: 14px;
-        margin-top: 12px;
+        justify-content: center;
       }
 
-      .arrow {
-        font-size: 1.8rem;
-        color: var(--blue);
-        font-weight: 700;
+      .diagram-box svg {
+        width: 100%;
+        height: auto;
+        display: block;
       }
 
       .callout {
-        margin-top: 26px;
-        padding: 18px 24px;
-        border-radius: 14px;
-        background: rgba(56, 189, 248, 0.08);
-        border: 1px solid rgba(56, 189, 248, 0.35);
-        font-size: 1.05rem;
-        color: #e0f2fe;
+        margin-top: 16px;
+        padding: 14px 18px;
+        border-radius: 12px;
+        background: var(--g-blue-soft);
+        border-left: 4px solid var(--g-blue);
+        font-size: 0.96rem;
+        color: var(--ink);
         line-height: 1.45;
       }
 
-      .timeline {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 18px;
-        margin-top: 10px;
+      .callout.green {
+        background: var(--g-green-soft);
+        border-left-color: var(--g-green);
       }
 
-      .time-badge {
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        font-size: 0.9rem;
+      .callout.yellow {
+        background: var(--g-yellow-soft);
+        border-left-color: var(--g-yellow);
+      }
+
+      .step-num {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        color: #ffffff;
         font-weight: 700;
-        color: var(--green);
+        font-size: 0.95rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 4px;
+      }
+      .step-num.blue { background: var(--g-blue); }
+      .step-num.green { background: var(--g-green); }
+      .step-num.yellow { background: var(--g-yellow); color: var(--ink); }
+      .step-num.red { background: var(--g-red); }
+
+      .repo-banner {
+        margin-top: 16px;
+        padding: 18px 24px;
+        border-radius: 14px;
+        background: var(--surface);
+        border: 2px solid var(--g-blue);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: clamp(1rem, 1.6vw, 1.3rem);
+        font-weight: 700;
+        color: var(--g-blue-dark);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
       }
 
-      .repo-box {
-        margin-top: 24px;
-        padding: 24px 28px;
-        border-radius: 16px;
-        background: var(--surface);
-        border: 1px solid rgba(56, 189, 248, 0.45);
-        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-        font-size: 1.3rem;
-        color: var(--blue);
+      /* Footer controls */
+      .progress {
+        position: fixed;
+        left: 0;
+        bottom: 52px;
+        height: 3px;
+        background: linear-gradient(90deg, var(--g-blue), var(--g-red), var(--g-yellow), var(--g-green));
+        transition: width 0.2s ease;
+        z-index: 20;
       }
 
       .controls {
@@ -231,45 +363,40 @@
         left: 0;
         right: 0;
         bottom: 0;
-        height: 58px;
+        height: 52px;
         display: flex;
         align-items: center;
         justify-content: space-between;
         padding: 0 32px;
-        background: rgba(8, 13, 26, 0.85);
+        background: rgba(255, 255, 255, 0.95);
         backdrop-filter: blur(8px);
         border-top: 1px solid var(--border);
-        font-size: 0.88rem;
-        color: var(--muted);
+        font-size: 0.84rem;
+        color: var(--ink-2);
+        z-index: 20;
       }
 
       .nav-btns {
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 8px;
       }
 
       .nav-btn {
-        padding: 7px 14px;
+        padding: 6px 14px;
         border-radius: 8px;
         border: 1px solid var(--border);
-        background: var(--surface);
-        color: var(--text);
+        background: #ffffff;
+        color: var(--ink);
         font-weight: 600;
+        font-size: 0.84rem;
         cursor: pointer;
       }
 
       .nav-btn:hover {
-        border-color: var(--blue);
-      }
-
-      .progress {
-        position: fixed;
-        left: 0;
-        bottom: 58px;
-        height: 3px;
-        background: linear-gradient(90deg, var(--blue), var(--indigo));
-        transition: width 0.2s ease;
+        border-color: var(--g-blue);
+        color: var(--g-blue-dark);
+        background: var(--g-blue-soft);
       }
 
       @media print {
@@ -277,10 +404,14 @@
         html {
           overflow: visible;
           height: auto;
+          background: #ffffff;
         }
         .controls,
         .progress {
           display: none !important;
+        }
+        .google-bar {
+          position: absolute;
         }
         .slide {
           position: relative !important;
@@ -294,241 +425,550 @@
     </style>
   </head>
   <body>
+    <div class="google-bar" aria-hidden="true">
+      <span></span><span></span><span></span><span></span>
+    </div>
+
     <div class="deck">
-      <!-- Slide 1: Title -->
+      <!-- SLIDE 1: Title -->
       <section class="slide active">
-        <div class="kicker">20-Minute Live Workshop</div>
-        <h1>Building with Google Antigravity</h1>
+        <div class="kicker"><span class="dot"></span> 20-Minute Live Workshop</div>
+        <h1>
+          Building with <span style="color: var(--g-blue)">Google</span>
+          <span style="color: var(--g-red)">Anti</span><span style="color: var(--g-yellow-dark)">grav</span><span style="color: var(--g-green)">ity</span>
+        </h1>
         <p class="subtitle">
           How to turn a general coding agent into a specialized team engineer using
           <strong>Rules</strong>, <strong>Skills</strong>, <strong>Plugins</strong>, and
-          <strong>MCP</strong> — featuring a live <strong>Lahore AI Guide</strong> built with
+          <strong>MCP</strong> — demonstrated live with a <strong>Lahore AI Guide</strong> built on
           Google Maps Platform + Gemini.
         </p>
         <div class="pill-row">
-          <span class="pill">Rules (GEMINI.md)</span>
-          <span class="pill">Skills + Progressive Disclosure</span>
-          <span class="pill">Plugins &amp; MCP</span>
-          <span class="pill">Google Maps + Gemini Live Demo</span>
+          <span class="pill blue">Rules (GEMINI.md)</span>
+          <span class="pill green">Skills &amp; Progressive Disclosure</span>
+          <span class="pill yellow">Plugins (Maps &amp; Gemini)</span>
+          <span class="pill red">MCP (Live Tools &amp; Docs)</span>
+        </div>
+        <div class="callout" style="margin-top: 32px; max-width: 760px">
+          <strong>Session Format:</strong> ~5 mins conceptual walkthrough (with real scenarios &amp;
+          architecture) → ~15 mins live coding &amp; demo in Lahore!
         </div>
       </section>
 
-      <!-- Slide 2: The Problem -->
+      <!-- SLIDE 2: The Problem -->
       <section class="slide">
-        <div class="kicker">Why Customizations Matter</div>
+        <div class="kicker red"><span class="dot"></span> The Real-World Problem</div>
         <h2>Why Default AI Coding Assistants Hit a Wall</h2>
+        <p class="lead">
+          Out of the box, an LLM is smart—but it doesn't know <strong>your codebase rules</strong>,
+          <strong>your team's playbooks</strong>, or <strong>today's live APIs</strong>.
+        </p>
         <div class="grid-3">
-          <div class="card">
-            <span class="tag rose">Friction 1</span>
+          <div class="card top-blue">
+            <span class="badge blue">Problem 1</span>
             <h3>Prompt Amnesia</h3>
             <p>
-              You keep repeating <em>"use TypeScript, never hardcode keys, run typecheck"</em> in
-              every single chat session.
+              Every new chat, you repeat: <em>"Use TypeScript, never hardcode API keys, keep
+              fallback mode working, run typecheck."</em>
             </p>
           </div>
-          <div class="card">
-            <span class="tag amber">Friction 2</span>
-            <h3>Stale &amp; Deprecated APIs</h3>
+          <div class="card top-yellow">
+            <span class="badge yellow">Problem 2</span>
+            <h3>Stale API Hallucinations</h3>
             <p>
-              Models trained on older code suggest disabled APIs (like legacy Maps
-              <code>Marker</code> or <code>DirectionsService</code>) that fail at runtime.
+              Training data lags behind SDK releases. Models suggest deprecated APIs like legacy
+              Maps <code>Marker</code> or <code>DirectionsService</code> that fail at runtime.
             </p>
           </div>
-          <div class="card">
-            <span class="tag indigo">Friction 3</span>
-            <h3>Disconnected Workflows</h3>
+          <div class="card top-red">
+            <span class="badge red">Problem 3</span>
+            <h3>Brain Without Hands</h3>
             <p>
-              Your team's checklists, docs, and deployment tools live outside the chat window —
-              forcing manual copy-paste.
+              The agent can write code, but can't query live docs, inspect cloud services, read
+              tickets, or deploy—forcing manual copy-paste.
             </p>
           </div>
         </div>
       </section>
 
-      <!-- Slide 3: Antigravity Overview -->
+      <!-- SLIDE 3: 4-Layer Architecture -->
       <section class="slide">
-        <div class="kicker">The Shift</div>
-        <h2>Google Antigravity: Agent-First Development</h2>
-        <div class="grid-2">
-          <div class="card">
-            <span class="tag blue">Autonomous Execution</span>
-            <h3>Plan → Code → Verify</h3>
-            <p>
-              Antigravity doesn't just autocomplete lines — it edits across files, runs terminal
-              commands, verifies apps in a built-in browser, and delegates work to subagents.
-            </p>
-          </div>
-          <div class="card">
-            <span class="tag green">Git-Native Customization</span>
-            <h3>Customizations Travel with Your Repo</h3>
-            <p>
-              Check <code>GEMINI.md</code> and <code>.agents/</code> into Git so every teammate who
-              clones the repo instantly inherits your rules, playbooks, and tool integrations.
-            </p>
-          </div>
-        </div>
-        <div class="callout">
-          <strong>Key takeaway:</strong> Don't prompt harder — encode your team's engineering habits
-          once in the repo.
-        </div>
-      </section>
-
-      <!-- Slide 4: The 4-Layer Stack -->
-      <section class="slide">
-        <div class="kicker">Mental Model</div>
+        <div class="kicker"><span class="dot"></span> Mental Model</div>
         <h2>The 4-Layer Antigravity Customization Stack</h2>
-        <div class="grid-4">
-          <div class="card">
-            <span class="tag blue">Always On</span>
-            <h3>Rules</h3>
-            <p><code>GEMINI.md</code></p>
-            <p>Permanent coding standards, security guardrails, and project conventions.</p>
+        <div class="diagram-box" style="margin-bottom: 16px">
+          <svg viewBox="0 0 980 235" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Antigravity 4-layer customization diagram">
+            <!-- Center Hub -->
+            <rect x="355" y="74" width="270" height="86" rx="16" fill="#202124" />
+            <text x="490" y="110" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="700">Antigravity Agent</text>
+            <text x="490" y="135" text-anchor="middle" fill="#bdc1c6" font-size="12.5">Plan · Edit · Run · Browser Verify</text>
+
+            <!-- Connectors -->
+            <line x1="255" y1="54" x2="355" y2="100" stroke="#4285F4" stroke-width="3" />
+            <line x1="255" y1="180" x2="355" y2="134" stroke="#34A853" stroke-width="3" />
+            <line x1="625" y1="100" x2="725" y2="54" stroke="#FBBC05" stroke-width="3" />
+            <line x1="625" y1="134" x2="725" y2="180" stroke="#EA4335" stroke-width="3" />
+
+            <!-- Rules (Top Left - Blue) -->
+            <rect x="20" y="14" width="235" height="82" rx="14" fill="#E8F0FE" stroke="#4285F4" stroke-width="2" />
+            <text x="38" y="42" fill="#1967D2" font-size="15" font-weight="700">1. Rules (Always On)</text>
+            <text x="38" y="63" fill="#202124" font-size="12">GEMINI.md / .agents/rules/</text>
+            <text x="38" y="81" fill="#5F6368" font-size="11.5">Permanent guardrails &amp; style</text>
+
+            <!-- Skills (Bottom Left - Green) -->
+            <rect x="20" y="138" width="235" height="82" rx="14" fill="#E6F4EA" stroke="#34A853" stroke-width="2" />
+            <text x="38" y="166" fill="#137333" font-size="15" font-weight="700">2. Skills (On Demand)</text>
+            <text x="38" y="187" fill="#202124" font-size="12">.agents/skills/&lt;name&gt;/SKILL.md</text>
+            <text x="38" y="205" fill="#5F6368" font-size="11.5">Step-by-step team playbooks</text>
+
+            <!-- Plugins (Top Right - Yellow) -->
+            <rect x="725" y="14" width="235" height="82" rx="14" fill="#FEF7E0" stroke="#FBBC05" stroke-width="2" />
+            <text x="743" y="42" fill="#B06000" font-size="15" font-weight="700">3. Plugins (Bundles)</text>
+            <text x="743" y="63" fill="#202124" font-size="12">Marketplace (Maps, Gemini...)</text>
+            <text x="743" y="81" fill="#5F6368" font-size="11.5">1-click Skills + Rules + MCP</text>
+
+            <!-- MCP (Bottom Right - Red) -->
+            <rect x="725" y="138" width="235" height="82" rx="14" fill="#FCE8E6" stroke="#EA4335" stroke-width="2" />
+            <text x="743" y="166" fill="#C5221F" font-size="15" font-weight="700">4. MCP (Live Hands)</text>
+            <text x="743" y="187" fill="#202124" font-size="12">mcp_config.json / Servers</text>
+            <text x="743" y="205" fill="#5F6368" font-size="11.5">Live docs, cloud, DBs, APIs</text>
+          </svg>
+        </div>
+        <div class="callout green">
+          <strong>Git-Native Sharing:</strong> Check <code>GEMINI.md</code> and
+          <code>.agents/</code> into Git so every teammate gets the exact same guardrails and
+          workflows the second they clone the repo.
+        </div>
+      </section>
+
+      <!-- SLIDE 4: Deep Dive — What is a Skill? -->
+      <section class="slide">
+        <div class="kicker green"><span class="dot"></span> Deep Dive: Skills</div>
+        <h2>What is a Skill? (On-Demand Playbooks + Progressive Disclosure)</h2>
+        <p class="lead">
+          A <strong>Skill</strong> is a reusable folder (<code>SKILL.md</code>) that teaches
+          Antigravity <em>how your team executes a specific multi-step workflow</em>—without
+          bloating every conversation.
+        </p>
+        <div class="split-45-55">
+          <div class="card top-green">
+            <span class="badge green">Inside .agents/skills/itinerary-feature/SKILL.md</span>
+            <pre class="code-block"><span class="hl-muted">---</span>
+<span class="hl-blue">name:</span> itinerary-feature
+<span class="hl-blue">description:</span> Playbook for adding a new
+  planner mode, toggle, or filter to the
+  Lahore AI Guide sidebar.
+<span class="hl-muted">---</span>
+
+<span class="hl-green"># Follow these steps in order:</span>
+1. Extend shared types in shared/types.ts
+2. Update Gemini + Fallback in server/index.ts
+3. Update React UI in src/App.tsx
+4. Run npm run typecheck &amp;&amp; npm run build</pre>
+            <p style="margin-top: 6px">
+              <strong>Why it's awesome:</strong> Plain Markdown + Git versioned. Zero boilerplate.
+            </p>
           </div>
-          <div class="card">
-            <span class="tag green">On Demand</span>
-            <h3>Skills</h3>
-            <p><code>.agents/skills/</code></p>
-            <p>Multi-step team playbooks &amp; runbooks loaded only when relevant.</p>
-          </div>
-          <div class="card">
-            <span class="tag indigo">Shareable Bundles</span>
-            <h3>Plugins</h3>
-            <p>Marketplace</p>
-            <p>One-click packages combining Skills, Rules, and MCP for platforms like Maps &amp; Gemini.</p>
-          </div>
-          <div class="card">
-            <span class="tag amber">Live External Hands</span>
-            <h3>MCP</h3>
-            <p><code>mcp_config.json</code></p>
-            <p>Connects the agent to live docs, databases, tickets, and cloud deployments.</p>
+
+          <div class="diagram-box">
+            <svg viewBox="0 0 540 315" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Progressive disclosure flowchart">
+              <defs>
+                <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#5F6368" />
+                </marker>
+                <marker id="arrGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#34A853" />
+                </marker>
+              </defs>
+
+              <text x="270" y="20" text-anchor="middle" fill="#202124" font-size="14" font-weight="700">How Progressive Disclosure Works</text>
+
+              <!-- Step 1 -->
+              <rect x="85" y="34" width="370" height="44" rx="10" fill="#E8F0FE" stroke="#4285F4" stroke-width="1.8" />
+              <text x="270" y="54" text-anchor="middle" fill="#1967D2" font-size="12.5" font-weight="700">1. Session Start (Tiny Context Footprint)</text>
+              <text x="270" y="70" text-anchor="middle" fill="#5F6368" font-size="11">Agent sees ONLY skill name + 2-line description</text>
+              <line x1="270" y1="78" x2="270" y2="102" stroke="#5F6368" stroke-width="2" marker-end="url(#arrG)" />
+
+              <!-- Step 2 -->
+              <rect x="85" y="104" width="370" height="44" rx="10" fill="#FEF7E0" stroke="#FBBC05" stroke-width="1.8" />
+              <text x="270" y="124" text-anchor="middle" fill="#B06000" font-size="12.5" font-weight="700">2. User Prompt Arrives</text>
+              <text x="270" y="140" text-anchor="middle" fill="#5F6368" font-size="11">"Add a Driving vs. Walking toggle to the sidebar"</text>
+              <line x1="270" y1="148" x2="270" y2="170" stroke="#5F6368" stroke-width="2" marker-end="url(#arrG)" />
+
+              <!-- Decision Diamond -->
+              <polygon points="270,172 365,204 270,236 175,204" fill="#FFFFFF" stroke="#4285F4" stroke-width="2" />
+              <text x="270" y="201" text-anchor="middle" fill="#202124" font-size="11.5" font-weight="700">Matches skill</text>
+              <text x="270" y="216" text-anchor="middle" fill="#202124" font-size="11.5" font-weight="700">description?</text>
+
+              <!-- NO branch (left) -->
+              <line x1="175" y1="204" x2="110" y2="204" stroke="#5F6368" stroke-width="2" />
+              <line x1="110" y1="204" x2="110" y2="254" stroke="#5F6368" stroke-width="2" marker-end="url(#arrG)" />
+              <text x="142" y="196" text-anchor="middle" fill="#5F6368" font-size="11" font-weight="700">NO</text>
+              <rect x="20" y="256" width="180" height="48" rx="10" fill="#F1F3F4" stroke="#DADCE0" stroke-width="1.5" />
+              <text x="110" y="277" text-anchor="middle" fill="#5F6368" font-size="11.5" font-weight="700">Stays Unloaded</text>
+              <text x="110" y="293" text-anchor="middle" fill="#5F6368" font-size="10.5">0 wasted context tokens</text>
+
+              <!-- YES branch (right) -->
+              <line x1="365" y1="204" x2="415" y2="204" stroke="#34A853" stroke-width="2.2" />
+              <line x1="415" y1="204" x2="415" y2="254" stroke="#34A853" stroke-width="2.2" marker-end="url(#arrGreen)" />
+              <text x="392" y="196" text-anchor="middle" fill="#137333" font-size="11" font-weight="700">YES</text>
+              <rect x="250" y="256" width="270" height="48" rx="10" fill="#E6F4EA" stroke="#34A853" stroke-width="2" />
+              <text x="385" y="277" text-anchor="middle" fill="#137333" font-size="12" font-weight="700">Loads Full SKILL.md On Demand</text>
+              <text x="385" y="293" text-anchor="middle" fill="#202124" font-size="10.5">Runs Steps 1–4 + verifies build automatically</text>
+            </svg>
           </div>
         </div>
       </section>
 
-      <!-- Slide 5: Progressive Disclosure -->
+      <!-- SLIDE 5: Scenario — Without vs With Skills -->
       <section class="slide">
-        <div class="kicker">Under the Hood</div>
-        <h2>Why Skills Scale: Progressive Disclosure</h2>
+        <div class="kicker green"><span class="dot"></span> Real Scenario: Skills in Action</div>
+        <h2>Scenario: "Add a Driving vs. Walking Toggle to the Map"</h2>
+        <p class="lead">
+          Same prompt, same model—watch how encoding your team's workflow in a
+          <strong>Skill</strong> changes the outcome.
+        </p>
         <div class="grid-2">
-          <div class="card">
-            <span class="tag rose">Old Approach</span>
-            <h3>One Giant System Prompt</h3>
-            <p>
-              Dumping every team playbook into one massive file bloats context, slows responses, and
-              causes instructions to conflict.
-            </p>
+          <div class="card top-red tint-red">
+            <span class="badge red">Without a Skill</span>
+            <h3>Ad-Hoc, Inconsistent Edits</h3>
+            <ul>
+              <li><strong>Partial fix:</strong> Updates only <code>src/App.tsx</code> and forgets <code>shared/types.ts</code>.</li>
+              <li><strong>Breaks resilience:</strong> Updates Gemini prompt but forgets <code>buildFallbackPlan()</code>—demo breaks if Wi-Fi drops.</li>
+              <li><strong>No verification:</strong> Skips <code>tsc --noEmit</code>; leaves a subtle TypeScript error for you to discover on stage.</li>
+              <li><strong>Extra effort:</strong> You spend 3 follow-up prompts fixing what it missed.</li>
+            </ul>
           </div>
-          <div class="card">
-            <span class="tag green">Antigravity Skills</span>
-            <h3>Load Only What You Need</h3>
-            <p>
-              At startup, Antigravity sees only each skill's <strong>name + 2-line description</strong>.
-              When a matching task arrives, it reads the full <code>SKILL.md</code> on demand.
-            </p>
+
+          <div class="card top-green tint-green">
+            <span class="badge green">With itinerary-feature Skill</span>
+            <h3>Predictable, Production-Grade Execution</h3>
+            <ul>
+              <li><strong>Auto-triggered:</strong> Agent reads <code>itinerary-feature/SKILL.md</code> without you even mentioning it.</li>
+              <li><strong>Full-stack alignment:</strong> Updates <code>shared/types.ts</code> → <code>server/index.ts</code> (both Gemini &amp; Fallback) → <code>src/App.tsx</code>.</li>
+              <li><strong>Maps ToS safe:</strong> Keeps <code>mapId="DEMO_MAP_ID"</code> &amp; never hallucinates venues.</li>
+              <li><strong>Self-verified:</strong> Runs <code>npm run typecheck &amp;&amp; npm run build</code> before replying.</li>
+            </ul>
           </div>
-        </div>
-        <div class="callout">
-          In our live demo, we won't even name the skill — we'll just ask for a Driving vs. Walking
-          toggle and watch Antigravity load <code>itinerary-feature/SKILL.md</code> automatically.
         </div>
       </section>
 
-      <!-- Slide 6: Demo Architecture -->
+      <!-- SLIDE 6: Deep Dive — What is MCP? -->
       <section class="slide">
-        <div class="kicker">Today's Live App</div>
+        <div class="kicker red"><span class="dot"></span> Deep Dive: MCP</div>
+        <h2>What is MCP? (Model Context Protocol = USB-C for AI Agents)</h2>
+        <p class="lead">
+          <strong>MCP</strong> is an open standard that connects an AI agent to
+          <strong>live external tools, APIs, and documentation</strong>—replacing custom glue code
+          with one universal protocol.
+        </p>
+        <div class="diagram-box">
+          <svg viewBox="0 0 980 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="MCP architecture diagram">
+            <defs>
+              <marker id="arrBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#4285F4" />
+              </marker>
+            </defs>
+
+            <!-- Left Panel: Before MCP -->
+            <rect x="14" y="14" width="285" height="252" rx="14" fill="#FFF8F8" stroke="#EA4335" stroke-width="1.5" stroke-dasharray="6 4" />
+            <text x="156" y="42" text-anchor="middle" fill="#C5221F" font-size="14" font-weight="700">Before MCP (N × M Mess)</text>
+            <rect x="34" y="64" width="88" height="36" rx="8" fill="#FFFFFF" stroke="#DADCE0" />
+            <text x="78" y="87" text-anchor="middle" fill="#202124" font-size="11.5" font-weight="600">Agent A</text>
+            <rect x="34" y="122" width="88" height="36" rx="8" fill="#FFFFFF" stroke="#DADCE0" />
+            <text x="78" y="145" text-anchor="middle" fill="#202124" font-size="11.5" font-weight="600">Agent B</text>
+            <rect x="34" y="180" width="88" height="36" rx="8" fill="#FFFFFF" stroke="#DADCE0" />
+            <text x="78" y="203" text-anchor="middle" fill="#202124" font-size="11.5" font-weight="600">IDE C</text>
+
+            <rect x="190" y="64" width="90" height="36" rx="8" fill="#FFFFFF" stroke="#DADCE0" />
+            <text x="235" y="87" text-anchor="middle" fill="#202124" font-size="11.5">Docs API</text>
+            <rect x="190" y="122" width="90" height="36" rx="8" fill="#FFFFFF" stroke="#DADCE0" />
+            <text x="235" y="145" text-anchor="middle" fill="#202124" font-size="11.5">Cloud Run</text>
+            <rect x="190" y="180" width="90" height="36" rx="8" fill="#FFFFFF" stroke="#DADCE0" />
+            <text x="235" y="203" text-anchor="middle" fill="#202124" font-size="11.5">Postgres</text>
+
+            <!-- Tangled lines -->
+            <g stroke="#EA4335" stroke-width="1.4" opacity="0.65">
+              <line x1="122" y1="82" x2="190" y2="82" />
+              <line x1="122" y1="82" x2="190" y2="140" />
+              <line x1="122" y1="82" x2="190" y2="198" />
+              <line x1="122" y1="140" x2="190" y2="82" />
+              <line x1="122" y1="140" x2="190" y2="140" />
+              <line x1="122" y1="140" x2="190" y2="198" />
+              <line x1="122" y1="198" x2="190" y2="82" />
+              <line x1="122" y1="198" x2="190" y2="140" />
+              <line x1="122" y1="198" x2="190" y2="198" />
+            </g>
+            <text x="156" y="246" text-anchor="middle" fill="#5F6368" font-size="11">Custom wrapper for every tool</text>
+
+            <!-- Right Panel: With MCP -->
+            <rect x="322" y="14" width="644" height="252" rx="14" fill="#F8FBFF" stroke="#4285F4" stroke-width="1.8" />
+            <text x="644" y="42" text-anchor="middle" fill="#1967D2" font-size="14" font-weight="700">With MCP (One Open Standard)</text>
+
+            <!-- Antigravity Client -->
+            <rect x="346" y="104" width="166" height="74" rx="14" fill="#202124" />
+            <text x="429" y="136" text-anchor="middle" fill="#FFFFFF" font-size="14" font-weight="700">Antigravity</text>
+            <text x="429" y="156" text-anchor="middle" fill="#BDC1C6" font-size="11.5">(MCP Client)</text>
+
+            <!-- MCP Bus -->
+            <rect x="556" y="114" width="110" height="54" rx="12" fill="#E8F0FE" stroke="#4285F4" stroke-width="2" />
+            <text x="611" y="138" text-anchor="middle" fill="#1967D2" font-size="13.5" font-weight="700">MCP</text>
+            <text x="611" y="154" text-anchor="middle" fill="#5F6368" font-size="10.5">Tools · Resources</text>
+
+            <line x1="512" y1="141" x2="554" y2="141" stroke="#4285F4" stroke-width="2.5" marker-end="url(#arrBlue)" />
+
+            <!-- Fan out to 4 MCP Servers -->
+            <line x1="666" y1="130" x2="738" y2="78" stroke="#4285F4" stroke-width="2" marker-end="url(#arrBlue)" />
+            <line x1="666" y1="138" x2="738" y2="124" stroke="#34A853" stroke-width="2" marker-end="url(#arrBlue)" />
+            <line x1="666" y1="146" x2="738" y2="170" stroke="#FBBC05" stroke-width="2" marker-end="url(#arrBlue)" />
+            <line x1="666" y1="154" x2="738" y2="216" stroke="#EA4335" stroke-width="2" marker-end="url(#arrBlue)" />
+
+            <rect x="742" y="58" width="204" height="38" rx="10" fill="#E8F0FE" stroke="#4285F4" stroke-width="1.6" />
+            <text x="844" y="81" text-anchor="middle" fill="#1967D2" font-size="12" font-weight="700">Gemini API Docs MCP</text>
+
+            <rect x="742" y="105" width="204" height="38" rx="10" fill="#E6F4EA" stroke="#34A853" stroke-width="1.6" />
+            <text x="844" y="128" text-anchor="middle" fill="#137333" font-size="12" font-weight="700">Cloud Run Deploy MCP</text>
+
+            <rect x="742" y="152" width="204" height="38" rx="10" fill="#FEF7E0" stroke="#FBBC05" stroke-width="1.6" />
+            <text x="844" y="175" text-anchor="middle" fill="#B06000" font-size="12" font-weight="700">GitHub / Jira / Figma MCP</text>
+
+            <rect x="742" y="199" width="204" height="38" rx="10" fill="#FCE8E6" stroke="#EA4335" stroke-width="1.6" />
+            <text x="844" y="222" text-anchor="middle" fill="#C5221F" font-size="12" font-weight="700">Databases &amp; Custom APIs</text>
+          </svg>
+        </div>
+        <div class="callout yellow">
+          <strong>Skills vs. MCP in one line:</strong> <strong>Skills</strong> teach the agent
+          <em>HOW</em> to do the work (team playbooks). <strong>MCP</strong> gives the agent
+          <em>LIVE HANDS &amp; EYES</em> (real-time docs, data, and external actions).
+        </div>
+      </section>
+
+      <!-- SLIDE 7: Scenario — Why MCP is Necessary -->
+      <section class="slide">
+        <div class="kicker red"><span class="dot"></span> Real Scenario: Why MCP is Necessary</div>
+        <h2>Scenario: "Use the Latest Gemini SDK Streaming API &amp; Ship It"</h2>
+        <p class="lead">
+          SDKs change faster than model training cutoffs. Without MCP, the LLM is forced to guess
+          from memory.
+        </p>
+        <div class="diagram-box" style="margin-bottom: 16px">
+          <svg viewBox="0 0 980 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Without MCP vs With MCP flowchart">
+            <defs>
+              <marker id="aRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#EA4335" />
+              </marker>
+              <marker id="aGrn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#34A853" />
+              </marker>
+            </defs>
+
+            <!-- Row 1: WITHOUT MCP -->
+            <text x="20" y="34" fill="#C5221F" font-size="13.5" font-weight="700">WITHOUT MCP (Frozen Training Cutoff)</text>
+            <rect x="20" y="48" width="195" height="62" rx="12" fill="#FCE8E6" stroke="#EA4335" stroke-width="1.8" />
+            <text x="117" y="75" text-anchor="middle" fill="#202124" font-size="12.5" font-weight="700">1. Developer Asks</text>
+            <text x="117" y="93" text-anchor="middle" fill="#5F6368" font-size="11">"Add Gemini streaming"</text>
+
+            <line x1="215" y1="79" x2="255" y2="79" stroke="#EA4335" stroke-width="2.2" marker-end="url(#aRed)" />
+
+            <rect x="258" y="48" width="215" height="62" rx="12" fill="#FCE8E6" stroke="#EA4335" stroke-width="1.8" />
+            <text x="365" y="75" text-anchor="middle" fill="#C5221F" font-size="12.5" font-weight="700">2. Guesses Old API</text>
+            <text x="365" y="93" text-anchor="middle" fill="#5F6368" font-size="11">Legacy SDK / deprecated model</text>
+
+            <line x1="473" y1="79" x2="513" y2="79" stroke="#EA4335" stroke-width="2.2" marker-end="url(#aRed)" />
+
+            <rect x="516" y="48" width="205" height="62" rx="12" fill="#FCE8E6" stroke="#EA4335" stroke-width="1.8" />
+            <text x="618" y="75" text-anchor="middle" fill="#C5221F" font-size="12.5" font-weight="700">3. Fails at Runtime</text>
+            <text x="618" y="93" text-anchor="middle" fill="#5F6368" font-size="11">Type errors &amp; broken imports</text>
+
+            <line x1="721" y1="79" x2="761" y2="79" stroke="#EA4335" stroke-width="2.2" marker-end="url(#aRed)" />
+
+            <rect x="764" y="48" width="196" height="62" rx="12" fill="#FFFFFF" stroke="#EA4335" stroke-width="1.8" />
+            <text x="862" y="75" text-anchor="middle" fill="#C5221F" font-size="12.5" font-weight="700">4. Manual Debugging</text>
+            <text x="862" y="93" text-anchor="middle" fill="#5F6368" font-size="11">Search docs &amp; copy-paste</text>
+
+            <!-- Divider -->
+            <line x1="20" y1="132" x2="960" y2="132" stroke="#DADCE0" stroke-width="1.5" stroke-dasharray="5 5" />
+
+            <!-- Row 2: WITH MCP -->
+            <text x="20" y="158" fill="#137333" font-size="13.5" font-weight="700">WITH MCP (Live Authoritative Docs + Cloud Tools)</text>
+            <rect x="20" y="172" width="195" height="62" rx="12" fill="#E6F4EA" stroke="#34A853" stroke-width="1.8" />
+            <text x="117" y="199" text-anchor="middle" fill="#202124" font-size="12.5" font-weight="700">1. Developer Asks</text>
+            <text x="117" y="217" text-anchor="middle" fill="#5F6368" font-size="11">"Add Gemini streaming"</text>
+
+            <line x1="215" y1="203" x2="255" y2="203" stroke="#34A853" stroke-width="2.2" marker-end="url(#aGrn)" />
+
+            <rect x="258" y="172" width="215" height="62" rx="12" fill="#E8F0FE" stroke="#4285F4" stroke-width="2" />
+            <text x="365" y="199" text-anchor="middle" fill="#1967D2" font-size="12.5" font-weight="700">2. Calls Docs MCP</text>
+            <text x="365" y="217" text-anchor="middle" fill="#5F6368" font-size="11">gemini_search_docs (live)</text>
+
+            <line x1="473" y1="203" x2="513" y2="203" stroke="#34A853" stroke-width="2.2" marker-end="url(#aGrn)" />
+
+            <rect x="516" y="172" width="205" height="62" rx="12" fill="#E6F4EA" stroke="#34A853" stroke-width="1.8" />
+            <text x="618" y="199" text-anchor="middle" fill="#137333" font-size="12.5" font-weight="700">3. Current SDK Code</text>
+            <text x="618" y="217" text-anchor="middle" fill="#5F6368" font-size="11">interactions.create + stream</text>
+
+            <line x1="721" y1="203" x2="761" y2="203" stroke="#34A853" stroke-width="2.2" marker-end="url(#aGrn)" />
+
+            <rect x="764" y="172" width="196" height="62" rx="12" fill="#E6F4EA" stroke="#34A853" stroke-width="2" />
+            <text x="862" y="199" text-anchor="middle" fill="#137333" font-size="12.5" font-weight="700">4. Ship via Cloud MCP</text>
+            <text x="862" y="217" text-anchor="middle" fill="#5F6368" font-size="11">Deploy to Cloud Run live</text>
+          </svg>
+        </div>
+        <div class="grid-3">
+          <div class="card top-blue">
+            <h3>Always Up-to-Date</h3>
+            <p>Queries live upstream SDK docs instead of relying on stale model weights.</p>
+          </div>
+          <div class="card top-yellow">
+            <h3>Real Context, Not Paste</h3>
+            <p>Reads live GitHub issues, Figma designs, DB schemas, or Cloud logs directly.</p>
+          </div>
+          <div class="card top-green">
+            <h3>End-to-End Action</h3>
+            <p>Not just advice—actually creates PRs, queries services, or deploys to Cloud Run.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 8: Lahore AI Guide Architecture -->
+      <section class="slide">
+        <div class="kicker yellow"><span class="dot"></span> Today's Live Demo App</div>
         <h2>Lahore AI Guide: Google Maps Platform + Gemini</h2>
-        <div class="flow">
-          <div class="card">
-            <span class="tag blue">1. Prompt</span>
-            <h3>Natural Vibe</h3>
-            <p><em>"Coffee in Gulberg, then dinner near Best Western Hotel"</em></p>
-          </div>
-          <div class="arrow">→</div>
-          <div class="card">
-            <span class="tag indigo">2. Gemini API</span>
-            <h3>Structured Intents</h3>
-            <p><code>gemini-4-hydrogen</code> extracts stop queries &amp; anchor landmarks.</p>
-          </div>
-          <div class="arrow">→</div>
-          <div class="card">
-            <span class="tag green">3. Places (New)</span>
-            <h3>Live Venues</h3>
-            <p>Resolves anchors &amp; fetches real Lahore places (zero hallucinations).</p>
-          </div>
-          <div class="arrow">→</div>
-          <div class="card">
-            <span class="tag amber">4. Maps + Routes</span>
-            <h3>Interactive Map</h3>
-            <p><code>AdvancedMarker</code> pins + modern <code>Route.computeRoutes()</code>.</p>
-          </div>
+        <p class="lead">
+          Notice the architecture: <strong>Gemini plans structured search intents</strong>, while
+          <strong>Google Maps supplies 100% of live venues, ratings &amp; routes</strong> (zero
+          LLM place hallucinations).
+        </p>
+        <div class="diagram-box" style="margin-bottom: 16px">
+          <svg viewBox="0 0 980 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Lahore AI Guide architecture flowchart">
+            <defs>
+              <marker id="aDark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#5F6368" />
+              </marker>
+            </defs>
+
+            <!-- Node 1: Prompt -->
+            <rect x="14" y="34" width="205" height="132" rx="14" fill="#E8F0FE" stroke="#4285F4" stroke-width="2" />
+            <text x="116" y="62" text-anchor="middle" fill="#1967D2" font-size="13.5" font-weight="700">1. User Vibe Prompt</text>
+            <text x="116" y="88" text-anchor="middle" fill="#202124" font-size="11.5">"Coffee in Gulberg,</text>
+            <text x="116" y="106" text-anchor="middle" fill="#202124" font-size="11.5">then dinner near</text>
+            <text x="116" y="124" text-anchor="middle" fill="#202124" font-size="11.5">Best Western Hotel"</text>
+            <text x="116" y="150" text-anchor="middle" fill="#5F6368" font-size="10.5">React + TypeScript UI</text>
+
+            <line x1="219" y1="100" x2="257" y2="100" stroke="#5F6368" stroke-width="2.2" marker-end="url(#aDark)" />
+
+            <!-- Node 2: Gemini -->
+            <rect x="260" y="34" width="210" height="132" rx="14" fill="#FCE8E6" stroke="#EA4335" stroke-width="2" />
+            <text x="365" y="62" text-anchor="middle" fill="#C5221F" font-size="13.5" font-weight="700">2. Gemini API</text>
+            <text x="365" y="86" text-anchor="middle" fill="#202124" font-size="11.5">gemini-4-hydrogen</text>
+            <text x="365" y="105" text-anchor="middle" fill="#5F6368" font-size="11">Structured JSON Output:</text>
+            <text x="365" y="123" text-anchor="middle" fill="#202124" font-size="11">• searchQuery per stop</text>
+            <text x="365" y="140" text-anchor="middle" fill="#202124" font-size="11">• anchorQuery (landmark)</text>
+            <text x="365" y="156" text-anchor="middle" fill="#C5221F" font-size="10">+ Auto Fallback Planner</text>
+
+            <line x1="470" y1="100" x2="508" y2="100" stroke="#5F6368" stroke-width="2.2" marker-end="url(#aDark)" />
+
+            <!-- Node 3: Places API -->
+            <rect x="511" y="34" width="212" height="132" rx="14" fill="#FEF7E0" stroke="#FBBC05" stroke-width="2" />
+            <text x="617" y="62" text-anchor="middle" fill="#B06000" font-size="13.5" font-weight="700">3. Places API (New)</text>
+            <text x="617" y="88" text-anchor="middle" fill="#202124" font-size="11.5">Resolves anchor hotel</text>
+            <text x="617" y="106" text-anchor="middle" fill="#202124" font-size="11.5">→ searches within 1.2 km</text>
+            <text x="617" y="124" text-anchor="middle" fill="#202124" font-size="11.5">ranked by DISTANCE</text>
+            <text x="617" y="150" text-anchor="middle" fill="#5F6368" font-size="10.5">100% live Lahore venues</text>
+
+            <line x1="723" y1="100" x2="761" y2="100" stroke="#5F6368" stroke-width="2.2" marker-end="url(#aDark)" />
+
+            <!-- Node 4: Maps + Routes -->
+            <rect x="764" y="34" width="202" height="132" rx="14" fill="#E6F4EA" stroke="#34A853" stroke-width="2" />
+            <text x="865" y="62" text-anchor="middle" fill="#137333" font-size="13.5" font-weight="700">4. Maps + Routes</text>
+            <text x="865" y="88" text-anchor="middle" fill="#202124" font-size="11.5">AdvancedMarker + Pin</text>
+            <text x="865" y="106" text-anchor="middle" fill="#202124" font-size="11.5">Route.computeRoutes()</text>
+            <text x="865" y="124" text-anchor="middle" fill="#202124" font-size="11.5">Live ETA &amp; distance</text>
+            <text x="865" y="150" text-anchor="middle" fill="#5F6368" font-size="10.5">@vis.gl/react-google-maps</text>
+          </svg>
         </div>
         <div class="callout">
-          <strong>Bonus:</strong> Built with official <strong>Google Maps Platform</strong> &amp;
-          <strong>Gemini API</strong> Antigravity plugins — plus an automatic Fallback Planner so
-          the demo survives conference Wi-Fi.
+          Built using the official <strong>Google Maps Platform</strong> &amp;
+          <strong>Gemini API</strong> Antigravity plugins—so every API call uses modern, non-legacy
+          SDKs out of the box.
         </div>
       </section>
 
-      <!-- Slide 7: Live Demo Roadmap -->
+      <!-- SLIDE 9: Live Demo Roadmap -->
       <section class="slide">
-        <div class="kicker">Switching to Live Demo</div>
-        <h2>What We're About to Do Live</h2>
-        <div class="timeline">
-          <div class="card">
-            <div class="time-badge">STEP 1 · 4 MIN</div>
+        <div class="kicker"><span class="dot"></span> Switching to Live Demo</div>
+        <h2>What We're About to Build &amp; Test Live</h2>
+        <p class="lead">
+          Let's open Antigravity and the running Lahore AI Guide app and walk through all 4 steps
+          in real time:
+        </p>
+        <div class="grid-4">
+          <div class="card top-blue">
+            <span class="step-num blue">1</span>
             <h3>Always-On Rules</h3>
             <p>
-              Inspect <code>GEMINI.md</code> and add a new Lahore demo preset while Antigravity
-              auto-enforces TypeScript &amp; typechecking.
+              Open <code>GEMINI.md</code>, add a new Lahore demo preset, and watch Antigravity
+              enforce TypeScript &amp; run <code>typecheck</code> automatically.
             </p>
           </div>
-          <div class="card">
-            <div class="time-badge">STEP 2 · 5 MIN</div>
+          <div class="card top-green">
+            <span class="step-num green">2</span>
             <h3>Custom Skill</h3>
             <p>
-              Add a Driving vs. Walking toggle and watch <code>itinerary-feature/SKILL.md</code>
-              trigger via progressive disclosure.
+              Ask for a <strong>Driving vs. Walking</strong> toggle and watch
+              <code>itinerary-feature/SKILL.md</code> load via progressive disclosure.
             </p>
           </div>
-          <div class="card">
-            <div class="time-badge">STEP 3 · 5 MIN</div>
+          <div class="card top-yellow">
+            <span class="step-num yellow">3</span>
             <h3>Plugins &amp; MCP</h3>
             <p>
-              Query live, up-to-date Gemini SDK docs directly over the
-              <code>gemini-api-docs</code> MCP server.
+              Query live Gemini SDK streaming docs directly via the
+              <code>gemini-api-docs</code> MCP server (zero guesswork!).
             </p>
           </div>
-          <div class="card">
-            <div class="time-badge">STEP 4 · 2 MIN</div>
-            <h3>Share via Git</h3>
+          <div class="card top-red">
+            <span class="step-num red">4</span>
+            <h3>Team Scale in Git</h3>
             <p>
-              Show how <code>GEMINI.md</code> and <code>.agents/</code> ship with the repo for the
-              whole team.
+              Inspect <code>.agents/</code> &amp; <code>GEMINI.md</code> on GitHub—ready for any
+              teammate to clone and run.
             </p>
           </div>
         </div>
       </section>
 
-      <!-- Slide 8: Takeaway / Q&A -->
+      <!-- SLIDE 10: Takeaway & Q&A -->
       <section class="slide">
-        <div class="kicker">Try It Yourself &amp; Q&amp;A</div>
+        <div class="kicker green"><span class="dot"></span> Try It Yourself &amp; Q&amp;A</div>
         <h2>Clone the Repo &amp; Run It in 60 Seconds</h2>
-        <div class="repo-box">https://github.com/Aqsa-K/lahore-ai-guide</div>
-        <div class="grid-3" style="margin-top: 24px">
-          <div class="card">
-            <span class="tag green">No Billing Card</span>
-            <h3>Maps Demo Key</h3>
-            <p>Grab a free prototyping key at <code>mapsplatform.google.com/maps-demo-key</code>.</p>
+        <div class="repo-banner">
+          <span>https://github.com/Aqsa-K/lahore-ai-guide</span>
+          <span class="badge blue">Public Repo</span>
+        </div>
+        <div class="grid-3" style="margin-top: 20px">
+          <div class="card top-green">
+            <span class="badge green">Step 1 · Free Prototyping</span>
+            <h3>Google Maps Demo Key</h3>
+            <p>
+              Grab a prototyping key (no billing card needed) at
+              <code>mapsplatform.google.com/maps-demo-key</code>.
+            </p>
           </div>
-          <div class="card">
-            <span class="tag blue">Live AI Mode</span>
+          <div class="card top-blue">
+            <span class="badge blue">Step 2 · Live AI Mode</span>
             <h3>Gemini API Key</h3>
-            <p>Create a key in 30 seconds at <code>aistudio.google.com/apikey</code>.</p>
+            <p>
+              Create a key in 30 seconds at <code>aistudio.google.com/apikey</code> and paste into
+              <code>.env</code>.
+            </p>
           </div>
-          <div class="card">
-            <span class="tag indigo">Inspect .agents/</span>
-            <h3>Reuse the Pattern</h3>
-            <p>Copy <code>GEMINI.md</code> &amp; <code>.agents/skills/</code> into your own repo.</p>
+          <div class="card top-red">
+            <span class="badge red">Step 3 · Your Repo</span>
+            <h3>Copy .agents/ &amp; GEMINI.md</h3>
+            <p>
+              Bring Rules, Skills, Plugins, and MCP into your own projects—let's open it up for
+              <strong>Q&amp;A</strong>!
+            </p>
           </div>
         </div>
       </section>
@@ -536,9 +976,12 @@
 
     <div class="progress" id="progress"></div>
     <footer class="controls">
-      <div>Use <strong>← / →</strong> or <strong>Space</strong> to navigate · <strong>F</strong> for Fullscreen · <strong>Cmd + P</strong> to export PDF</div>
+      <div>
+        <strong>← / →</strong> or <strong>Space</strong> to navigate · <strong>F</strong> Fullscreen ·
+        <strong>Cmd + P</strong> Save as PDF
+      </div>
       <div class="nav-btns">
-        <span id="counter">1 / 8</span>
+        <span id="counter">1 / 10</span>
         <button class="nav-btn" id="prevBtn" type="button">← Prev</button>
         <button class="nav-btn" id="nextBtn" type="button">Next →</button>
       </div>
