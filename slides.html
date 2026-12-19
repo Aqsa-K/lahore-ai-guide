@@ -226,6 +226,38 @@
         color: var(--ink);
       }
 
+      .agy-bar {
+        margin-top: 14px;
+        padding: 10px 14px;
+        border-radius: 12px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px 10px;
+        font-size: 0.84rem;
+      }
+      .agy-bar-label {
+        font-weight: 700;
+        color: var(--ink);
+        margin-right: 4px;
+      }
+      .agy-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        border: 1px solid transparent;
+      }
+      .agy-chip.rule { background: var(--g-blue-soft); color: var(--g-blue-dark); border-color: rgba(66, 133, 244, 0.35); }
+      .agy-chip.skill { background: var(--g-green-soft); color: var(--g-green-dark); border-color: rgba(52, 168, 83, 0.35); }
+      .agy-chip.plugin { background: var(--g-yellow-soft); color: var(--g-yellow-dark); border-color: rgba(251, 188, 5, 0.5); }
+      .agy-chip.mcp { background: var(--g-red-soft); color: var(--g-red-dark); border-color: rgba(234, 67, 53, 0.35); }
+
       .card {
         background: var(--surface-card);
         border: 1px solid var(--border);
@@ -1078,128 +1110,154 @@
         </div>
       </section>
 
-      <!-- SLIDE 9: Step 1 of 4 — Gemini Breaks Down Your Sentence -->
+      <!-- SLIDE 11: Step 1 of 4 — Gemini Breaks Down Your Sentence -->
       <section class="slide">
         <div class="kicker red"><span class="dot"></span> Walkthrough · Step 1 of 4</div>
-        <h2>Gemini Understands Your Sentence (Without Guessing)</h2>
+        <h2 style="margin-bottom: 14px">Gemini Understands Your Sentence (Without Guessing)</h2>
         <div class="split-50-50">
-          <div class="step-points">
-            <div class="callout" style="margin: 0">
+          <div class="step-points" style="gap: 10px">
+            <div class="callout" style="margin: 0; padding: 11px 15px">
               <strong>You type:</strong>
               <em>"Quiet specialty coffee shop in Gulberg with Wi-Fi, then dinner near Best Western Hotel Gulberg"</em>
             </div>
-            <div class="point-item">
+            <div class="point-item" style="padding: 11px 15px">
               <strong>Stop 1 Search Task:</strong><br />
               <em>"Quiet specialty coffee shop with Wi-Fi in Gulberg, Lahore"</em>
             </div>
-            <div class="point-item">
+            <div class="point-item" style="padding: 11px 15px">
               <strong>Stop 2 Search Task + Landmark Anchor:</strong><br />
               <em>"Dinner restaurant"</em> anchored near <strong>Best Western Hotel Gulberg</strong>
             </div>
-            <div class="point-item" style="background: var(--g-red-soft); border-color: rgba(234, 67, 53, 0.35)">
+            <div class="point-item" style="padding: 11px 15px; background: var(--g-red-soft); border-color: rgba(234, 67, 53, 0.35)">
               <strong>Why this matters:</strong> Gemini never makes up fake restaurant names or
               addresses—it hands clean search goals directly to Google Maps.
             </div>
           </div>
 
           <div class="visual-frame">
-            <img src="./slide-images/step1-gemini.jpg" alt="Illustration of Gemini turning a user prompt into structured coffee and hotel-anchored dinner search tasks" />
+            <img src="./slide-images/step1-gemini.jpg" style="max-height: 335px" alt="Illustration of Gemini turning a user prompt into structured coffee and hotel-anchored dinner search tasks" />
           </div>
+        </div>
+        <div class="agy-bar">
+          <span class="agy-bar-label">Built in Antigravity with:</span>
+          <span class="agy-chip plugin">Plugin · Gemini API</span>
+          <span class="agy-chip skill">Skill · gemini-api-dev (modern Interactions API)</span>
+          <span class="agy-chip mcp">MCP · gemini-api-docs (live JSON schema docs)</span>
+          <span class="agy-chip rule">Rule · GEMINI.md (no keys + fallback)</span>
         </div>
       </section>
 
-      <!-- SLIDE 10: Step 2 of 4 — Google Maps Locks Onto the Anchor -->
+      <!-- SLIDE 12: Step 2 of 4 — Google Maps Locks Onto the Anchor -->
       <section class="slide">
         <div class="kicker yellow"><span class="dot"></span> Walkthrough · Step 2 of 4</div>
-        <h2>Google Maps Locks Onto the Hotel First</h2>
+        <h2 style="margin-bottom: 14px">Google Maps Locks Onto the Hotel First</h2>
         <div class="split-50-50">
-          <div class="step-points">
-            <div class="point-item">
+          <div class="step-points" style="gap: 10px">
+            <div class="point-item" style="padding: 11px 15px">
               <strong>1. Find the Landmark First:</strong><br />
               Before searching for dinner, Google Maps locates the exact position of
               <strong>Best Western Hotel Gulberg</strong> on the Lahore map.
             </div>
-            <div class="point-item">
+            <div class="point-item" style="padding: 11px 15px">
               <strong>2. Draw a Tight 1.2 km Search Circle:</strong><br />
               It focuses the dinner search right around that hotel instead of searching all of
               Lahore.
             </div>
-            <div class="point-item">
+            <div class="point-item" style="padding: 11px 15px">
               <strong>3. Rank by Closest Distance:</strong><br />
               Nearby restaurants rise to the top while far-away spots across town are filtered out.
             </div>
-            <div class="callout yellow" style="margin: 0">
+            <div class="callout yellow" style="margin: 0; padding: 11px 15px">
               <strong>Result:</strong> Stop 2 is genuinely right next to where you asked—not 20
               minutes away!
             </div>
           </div>
 
           <div class="visual-frame">
-            <img src="./slide-images/step2-anchor.jpg" alt="Illustration of a city map locking onto a central hotel pin with a nearby search radius circle" />
+            <img src="./slide-images/step2-anchor.jpg" style="max-height: 335px" alt="Illustration of a city map locking onto a central hotel pin with a nearby search radius circle" />
           </div>
+        </div>
+        <div class="agy-bar">
+          <span class="agy-bar-label">Built in Antigravity with:</span>
+          <span class="agy-chip plugin">Plugin · Google Maps Platform</span>
+          <span class="agy-chip skill">Skill · google-maps-platform (Places API New, zero legacy PlacesService)</span>
+          <span class="agy-chip rule">Rule · GEMINI.md (modern Maps SDK + TypeScript)</span>
         </div>
       </section>
 
-      <!-- SLIDE 11: Step 3 of 4 — Real Verified Details Come Back -->
+      <!-- SLIDE 13: Step 3 of 4 — Real Verified Details Come Back -->
       <section class="slide">
         <div class="kicker"><span class="dot"></span> Walkthrough · Step 3 of 4</div>
-        <h2>Live, Verified Lahore Details Return from Google Maps</h2>
+        <h2 style="margin-bottom: 14px">Live, Verified Lahore Details Return from Google Maps</h2>
         <div class="split-50-50">
-          <div class="step-points">
-            <div class="point-item">
+          <div class="step-points" style="gap: 10px">
+            <div class="point-item" style="padding: 11px 15px">
               <strong>Official Venue Name &amp; Street Address:</strong><br />
               Real businesses currently open in Gulberg &amp; Lahore—zero AI hallucinations.
             </div>
-            <div class="point-item">
+            <div class="point-item" style="padding: 11px 15px">
               <strong>Exact Pin Location:</strong><br />
               Accurate map coordinates so every marker lands on the right street corner.
             </div>
-            <div class="point-item">
+            <div class="point-item" style="padding: 11px 15px">
               <strong>Live Ratings &amp; Review Counts:</strong><br />
               Up-to-date star ratings (e.g., ★ 4.6 · 500+ reviews) pulled straight from Google Maps.
             </div>
-            <div class="point-item" style="background: var(--g-blue-soft); border-color: rgba(66, 133, 244, 0.35)">
+            <div class="point-item" style="padding: 11px 15px; background: var(--g-blue-soft); border-color: rgba(66, 133, 244, 0.35)">
               <strong>One-Click Directions:</strong> Every card includes a direct
               <em>"Open in Google Maps ↗"</em> link for your phone.
             </div>
           </div>
 
           <div class="visual-frame">
-            <img src="./slide-images/step3-places.jpg" alt="Illustration of verified Google Maps place cards with stars, checkmarks, and location pins" />
+            <img src="./slide-images/step3-places.jpg" style="max-height: 335px" alt="Illustration of verified Google Maps place cards with stars, checkmarks, and location pins" />
           </div>
+        </div>
+        <div class="agy-bar">
+          <span class="agy-bar-label">Built in Antigravity with:</span>
+          <span class="agy-chip plugin">Plugin · Google Maps Platform</span>
+          <span class="agy-chip skill">Skill · compliance-review (ToS audit: 100% live Maps data, zero LLM venues)</span>
+          <span class="agy-chip rule">Rule · GEMINI.md (never fabricate places or coordinates)</span>
         </div>
       </section>
 
-      <!-- SLIDE 12: Step 4 of 4 — Pins & Live Driving Route -->
+      <!-- SLIDE 14: Step 4 of 4 — Pins & Live Driving Route -->
       <section class="slide">
         <div class="kicker green"><span class="dot"></span> Walkthrough · Step 4 of 4</div>
-        <h2>The Map Drops Pins &amp; Draws Your Live Route</h2>
+        <h2 style="margin-bottom: 14px">The Map Drops Pins &amp; Draws Your Live Route</h2>
         <div class="split-50-50">
-          <div class="step-points">
-            <div class="point-item">
+          <div class="step-points" style="gap: 10px">
+            <div class="point-item" style="padding: 11px 15px">
               <strong>Numbered Map Pins:</strong><br />
               Drops clear pins <strong>①</strong> (Coffee) and <strong>②</strong> (Dinner) right on
               the Lahore map—click any pin to inspect it.
             </div>
-            <div class="point-item">
+            <div class="point-item" style="padding: 11px 15px">
               <strong>Real Driving Path:</strong><br />
               Google Maps Routes calculates the actual road route from Stop ① to Stop ② and draws
               the blue path line.
             </div>
-            <div class="point-item">
+            <div class="point-item" style="padding: 11px 15px">
               <strong>Smart Auto-Zoom &amp; Live ETA:</strong><br />
               The map frames both stops automatically and shows real distance &amp; travel time
               (e.g., <em>2.3 km · ~7 min driving</em>).
             </div>
-            <div class="callout green" style="margin: 0">
+            <div class="callout green" style="margin: 0; padding: 11px 15px">
               <strong>All in ~2 seconds:</strong> One casual sentence → a real, ready-to-go Lahore
               outing!
             </div>
           </div>
 
           <div class="visual-frame">
-            <img src="./slide-images/step4-route.jpg" alt="Illustration of a city map with two pins connected by a blue driving route, car icon, and green ETA badge" />
+            <img src="./slide-images/step4-route.jpg" style="max-height: 335px" alt="Illustration of a city map with two pins connected by a blue driving route, car icon, and green ETA badge" />
           </div>
+        </div>
+        <div class="agy-bar">
+          <span class="agy-bar-label">Built in Antigravity with:</span>
+          <span class="agy-chip plugin">Plugin · Google Maps Platform</span>
+          <span class="agy-chip skill">Skills · gmp-framework-react + itinerary-feature (AdvancedMarker &amp; Routes API)</span>
+          <span class="agy-chip mcp">Subagent · Browser Verifier</span>
+          <span class="agy-chip rule">Rule · GEMINI.md (auto typecheck)</span>
         </div>
       </section>
 
