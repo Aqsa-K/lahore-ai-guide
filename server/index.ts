@@ -16,7 +16,7 @@ const PLAN_SCHEMA = {
   properties: {
     title: {
       type: 'string',
-      description: 'Short catchy title for this Lahore outing (3-6 words).',
+      description: 'Short catchy title for this Islamabad outing (3-6 words).',
     },
     vibeSummary: {
       type: 'string',
@@ -25,7 +25,7 @@ const PLAN_SCHEMA = {
     travelMode: {
       type: 'string',
       enum: ['DRIVING', 'WALKING'],
-      description: 'Best travel mode between stops in Lahore.',
+      description: 'Best travel mode between stops in Islamabad.',
     },
     stops: {
       type: 'array',
@@ -41,12 +41,12 @@ const PLAN_SCHEMA = {
           searchQuery: {
             type: 'string',
             description:
-              'Generic Google Maps Places text search query in Lahore (category + neighborhood only, never invent specific business names). If anchorQuery is set, put just the venue category here (e.g., "dinner restaurant").',
+              'Generic Google Maps Places text search query in Islamabad (category + sector/neighborhood only, never invent specific business names). If anchorQuery is set, put just the venue category here (e.g., "dinner restaurant").',
           },
           anchorQuery: {
             type: 'string',
             description:
-              'Optional named landmark, hotel, mall, or area the user wants this stop near (e.g., "Best Western Hotel Gulberg Lahore"). Leave empty if nearUserLocation is true or no specific anchor is mentioned.',
+              'Optional named landmark, hotel, mall, or sector the user wants this stop near (e.g., "Serena Hotel Islamabad"). Leave empty if nearUserLocation is true or no specific anchor is mentioned.',
           },
           nearUserLocation: {
             type: 'boolean',
@@ -68,7 +68,7 @@ const PLAN_SCHEMA = {
 function buildFallbackPlan(prompt: string, reason: string): PlanResponse {
   const lower = prompt.toLowerCase();
   const travelMode: 'DRIVING' | 'WALKING' =
-    lower.includes('walk') || lower.includes('stroll') || lower.includes('walled city')
+    lower.includes('walk') || lower.includes('stroll') || lower.includes('trail')
       ? 'WALKING'
       : 'DRIVING';
 
@@ -100,7 +100,7 @@ function buildFallbackPlan(prompt: string, reason: string): PlanResponse {
           whyItFits: `Searching for "${categoryPart}" right next to your starting location.`,
         };
       }
-      const anchorQuery = /lahore/i.test(rawAnchor) ? rawAnchor : `${rawAnchor} Lahore`;
+      const anchorQuery = /islamabad/i.test(rawAnchor) ? rawAnchor : `${rawAnchor} Islamabad`;
       return {
         label: `Stop ${index + 1}: ${shortLabel}`,
         searchQuery: categoryPart,
@@ -109,8 +109,8 @@ function buildFallbackPlan(prompt: string, reason: string): PlanResponse {
       };
     }
 
-    const hasLahore = /lahore/i.test(clause);
-    const searchQuery = hasLahore ? clause : `${clause} in Lahore`;
+    const hasIslamabad = /islamabad/i.test(clause);
+    const searchQuery = hasIslamabad ? clause : `${clause} in Islamabad`;
     return {
       label: `Stop ${index + 1}: ${shortLabel}`,
       searchQuery,
@@ -120,8 +120,8 @@ function buildFallbackPlan(prompt: string, reason: string): PlanResponse {
 
   return {
     mode: 'fallback',
-    title: stops.length === 1 ? 'Lahore Spot Finder' : `Lahore ${stops.length}-Stop Plan`,
-    vibeSummary: `Parsed ${stops.length} stop${stops.length > 1 ? 's' : ''} directly from your prompt and queried live Google Maps Places in Lahore.`,
+    title: stops.length === 1 ? 'Islamabad Spot Finder' : `Islamabad ${stops.length}-Stop Plan`,
+    vibeSummary: `Parsed ${stops.length} stop${stops.length > 1 ? 's' : ''} directly from your prompt and queried live Google Maps Places in Islamabad.`,
     travelMode,
     stops,
     notice: reason,
@@ -138,7 +138,7 @@ app.get('/api/health', (_req, res) => {
 app.post('/api/plan', async (req, res) => {
   const prompt = String(req.body?.prompt ?? '').trim();
   if (!prompt) {
-    res.status(400).json({ error: 'Please enter a prompt for your Lahore outing.' });
+    res.status(400).json({ error: 'Please enter a prompt for your Islamabad outing.' });
     return;
   }
 
@@ -157,11 +157,11 @@ app.post('/api/plan', async (req, res) => {
     const interaction = await ai.interactions.create({
       model: 'gemini-4-hydrogen',
       system_instruction: [
-        'You are a local Lahore trip planner that converts a user vibe prompt into 1 to 4 Google Maps Places text search queries matching the number of stops the user asked for.',
+        'You are a local Islamabad trip planner that converts a user vibe prompt into 1 to 4 Google Maps Places text search queries matching the number of stops the user asked for.',
         'IMPORTANT: Never invent or name specific businesses, addresses, ratings, or coordinates.',
-        'Each searchQuery must be a descriptive category + Lahore neighborhood (e.g., "specialty coffee shop wifi Gulberg Lahore") so Google Maps Places API returns real live venues.',
+        'Each searchQuery must be a descriptive category + Islamabad sector/neighborhood (e.g., "specialty coffee shop wifi F-7 Islamabad") so Google Maps Places API returns real live venues.',
       ].join(' '),
-      input: `Plan a Lahore outing for: "${prompt}"`,
+      input: `Plan an Islamabad outing for: "${prompt}"`,
       response_format: {
         type: 'text',
         mime_type: 'application/json',
@@ -201,7 +201,7 @@ if (existsSync(distDir)) {
 }
 
 app.listen(PORT, () => {
-  console.log(`Lahore AI Guide API listening on http://localhost:${PORT}`);
+  console.log(`Islamabad AI Guide API listening on http://localhost:${PORT}`);
   console.log(
     `Gemini mode: ${GEMINI_API_KEY ? 'LIVE (gemini-4-hydrogen)' : 'FALLBACK (set GEMINI_API_KEY in .env for live AI)'}`
   );

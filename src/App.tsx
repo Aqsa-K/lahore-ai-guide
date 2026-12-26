@@ -11,13 +11,13 @@ import {
 import type { PlanResponse, ResolvedStop } from '../shared/types';
 import { RouteOverlay } from './components/RouteOverlay';
 
-const LAHORE_CENTER = { lat: 31.5204, lng: 74.3587 };
+const ISLAMABAD_CENTER = { lat: 33.6844, lng: 73.0479 };
 const MAPS_API_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY as string | undefined;
 
 const SAMPLE_PROMPTS = [
-  'Quiet specialty coffee shop in Gulberg with Wi-Fi, then dinner near Liberty Market',
-  'Historic heritage walk around Walled City & Old Lahore ending with rooftop chai',
-  'Evening BBQ & late-night dessert crawl around Gulberg and MM Alam Road',
+  'Quiet specialty coffee shop in F-7 with Wi-Fi, then dinner near Serena Hotel Islamabad',
+  'Scenic visit near Faisal Mosque and Margalla Hills ending with rooftop chai',
+  'Evening BBQ & dessert crawl around F-6 Markaz and F-10 Markaz',
 ];
 
 function LahorePlannerWorkspace() {
@@ -71,16 +71,16 @@ function LahorePlannerWorkspace() {
     setLocating(true);
     setLocationNote(null);
     try {
-      const textQuery = /lahore/i.test(query) ? query : `${query}, Lahore`;
+      const textQuery = /islamabad/i.test(query) ? query : `${query}, Islamabad`;
       const { places } = await placesLib.Place.searchByText({
         textQuery,
         fields: ['location', 'displayName'],
-        locationBias: { center: LAHORE_CENTER, radius: 20000 },
+        locationBias: { center: ISLAMABAD_CENTER, radius: 20000 },
         maxResultCount: 1,
       });
       const match = places[0];
       if (!match?.location) {
-        setLocationNote(`Couldn't find "${query}" in Lahore. Try a nearby landmark.`);
+        setLocationNote(`Couldn't find "${query}" in Islamabad. Try a nearby landmark.`);
         return;
       }
       const loc = { lat: match.location.lat(), lng: match.location.lng() };
@@ -148,7 +148,7 @@ function LahorePlannerWorkspace() {
 
         for (let i = 0; i < planData.stops.length; i++) {
           const intent = planData.stops[i];
-          let searchCenter = i === 0 && userLocation ? userLocation : LAHORE_CENTER;
+          let searchCenter = i === 0 && userLocation ? userLocation : ISLAMABAD_CENTER;
           let searchRadius = 15000;
           let rankByDistance = false;
 
@@ -177,7 +177,7 @@ function LahorePlannerWorkspace() {
               textQuery: intent.anchorQuery,
               fields: ['location', 'displayName'],
               locationBias: {
-                center: LAHORE_CENTER,
+                center: ISLAMABAD_CENTER,
                 radius: 20000,
               },
               maxResultCount: 1,
@@ -221,7 +221,7 @@ function LahorePlannerWorkspace() {
               label: intent.label,
               whyItFits: intent.whyItFits,
               displayName: match.displayName ?? intent.label,
-              formattedAddress: match.formattedAddress ?? 'Lahore, Pakistan',
+              formattedAddress: match.formattedAddress ?? 'Islamabad, Pakistan',
               location: {
                 lat: match.location.lat(),
                 lng: match.location.lng(),
@@ -234,7 +234,7 @@ function LahorePlannerWorkspace() {
         }
 
         if (resolved.length === 0) {
-          setError('No matching Lahore places were returned by Google Maps Places API.');
+          setError('No matching Islamabad places were returned by Google Maps Places API.');
         }
         setStops(resolved);
       } catch (err) {
@@ -251,9 +251,9 @@ function LahorePlannerWorkspace() {
     <div className="layout">
       <aside className="sidebar">
         <div className="header">
-          <h1>Lahore AI Guide</h1>
+          <h1>Islamabad AI Guide</h1>
           <p>
-            Describe a vibe in Lahore. Gemini plans the search intents, and Google Maps Places +
+            Describe a vibe in Islamabad. Gemini plans the search intents, and Google Maps Places +
             Routes plot live venues.
           </p>
           <div className="badge-row">
@@ -314,7 +314,7 @@ function LahorePlannerWorkspace() {
                 type="text"
                 value={startInput}
                 onChange={(e) => setStartInput(e.target.value)}
-                placeholder="Or type start (e.g. Packages Mall, DHA Phase 5)"
+                placeholder="Or type start (e.g. Centaurus Mall, F-6 Markaz)"
               />
               <button
                 className="start-set-btn"
@@ -339,10 +339,10 @@ function LahorePlannerWorkspace() {
             className="prompt-input"
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
-            placeholder="e.g. Specialty coffee in Gulberg, then dinner near Liberty Market..."
+            placeholder="e.g. Specialty coffee in F-7, then dinner near Serena Hotel..."
           />
           <button className="primary-btn" type="submit" disabled={loading || !placesLib}>
-            {loading ? 'Planning Lahore route...' : 'Plan My Lahore Outing'}
+            {loading ? 'Planning Islamabad route...' : 'Plan My Islamabad Outing'}
           </button>
         </form>
 
@@ -416,7 +416,7 @@ function LahorePlannerWorkspace() {
       <main className="map-pane">
         <Map
           style={{ width: '100%', height: '100%' }}
-          defaultCenter={LAHORE_CENTER}
+          defaultCenter={ISLAMABAD_CENTER}
           defaultZoom={12}
           mapId="DEMO_MAP_ID"
           gestureHandling="greedy"
@@ -487,7 +487,7 @@ export function App() {
     return (
       <div className="setup-screen">
         <div className="setup-card">
-          <h1>Lahore AI Guide — 60-Second Key Setup</h1>
+          <h1>Islamabad AI Guide — 60-Second Key Setup</h1>
           <p style={{ color: '#94a3b8' }}>
             Add a Google Maps Platform API key to <code>.env</code> (no billing card needed for
             prototyping!).

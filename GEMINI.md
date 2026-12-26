@@ -1,4 +1,4 @@
-# Lahore AI Guide — Project Rules
+# Islamabad AI Guide — Project Rules
 
 - Always use TypeScript (`.ts` / `.tsx`); never introduce plain `.js` source files.
 - Never hardcode API keys or secrets; always read from environment variables (`VITE_GOOGLE_MAPS_API_KEY`, `GEMINI_API_KEY`).
